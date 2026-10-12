@@ -23,6 +23,19 @@ public class ReservationSeat {
     @JoinColumn(name = "seat_id", nullable = false)
     private Seat seat;
 
+    @Column(name = "admitted_at")
+    private java.time.LocalDateTime admittedAt;
+
+    @Column(name = "admitted_by")
+    private Long admittedBy;
+
+    public void admit(Long operatorId) {
+        if (admittedAt == null) {
+            admittedAt = java.time.LocalDateTime.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);
+            admittedBy = operatorId;
+        }
+    }
+
     public static ReservationSeat create(Reservation reservation, Seat seat) {
         ReservationSeat rs = new ReservationSeat();
         rs.reservation = reservation;

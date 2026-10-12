@@ -77,6 +77,10 @@ public class PaymentService {
             throw new PaymentException("예매가 만료되었습니다. 다시 예매해주세요.");
         }
 
+        if (serviceMode && !java.time.LocalDateTime.now().isBefore(reservation.getSchedule().startsAt())) {
+            throw new ConflictException("공연이 시작되어 결제할 수 없습니다.");
+        }
+
         // 결제 생성 (mock PG: 즉시 COMPLETED)
         Payment payment = Payment.create(reservation, reservation.getTotalAmount(), idempotencyKey);
         paymentRepository.save(payment);

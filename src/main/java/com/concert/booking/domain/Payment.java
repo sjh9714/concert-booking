@@ -43,6 +43,12 @@ public class Payment {
         this.createdAt = LocalDateTime.now();
     }
 
+    public void refund() {
+        if (status == PaymentStatus.REFUNDED) return;
+        if (status != PaymentStatus.COMPLETED) throw new IllegalStateException("완료된 테스트 결제만 취소할 수 있습니다.");
+        status = PaymentStatus.REFUNDED;
+    }
+
     public static Payment create(Reservation reservation, int amount, String idempotencyKey) {
         Payment payment = new Payment();
         payment.paymentKey = UUID.randomUUID();

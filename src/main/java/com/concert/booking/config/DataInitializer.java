@@ -43,7 +43,7 @@ import java.util.UUID;
  */
 @Slf4j
 @Component
-@Profile("(demo | e2e | load-test) & !prod")
+@Profile("(demo | e2e | load-test) & !prod & !service")
 @RequiredArgsConstructor
 public class DataInitializer implements ApplicationRunner {
 

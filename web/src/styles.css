@@ -876,3 +876,46 @@ button:disabled { cursor: not-allowed; }
   html { scroll-behavior: auto; }
 }
 
+
+/* 공연 운영: 기존 색과 글자 크기를 공유한다. */
+.operations-page { max-width: 1040px; margin: 0 auto; padding: 28px 24px 80px; }
+.operations-page h1 { font-size: var(--fs-page); }
+.operations-page h2 { font-size: var(--fs-sub); }
+.operations-page h3 { font-size: var(--fs-title); }
+.operations-page p { line-height: 1.7; }
+.operations-nav, .operations-actions { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.operations-nav { padding: 0 0 24px; border-bottom: 1px solid var(--line); }
+.operations-nav a { padding: 10px 0; text-decoration: underline; text-underline-offset: 4px; }
+.operations-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 32px; flex-wrap: wrap; }
+.operations-section { margin-top: 36px; padding-top: 12px; border-top: 1px solid var(--line); }
+.operations-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 720px; }
+.operations-form label { display: grid; gap: 8px; font-size: var(--fs-small); }
+.operations-form input, .operations-form textarea { width: 100%; min-width: 0; padding: 12px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-sm); font: inherit; color: inherit; }
+.operations-form textarea { resize: vertical; }
+.operations-form .full-width { grid-column: 1 / -1; }
+.operations-form button { justify-self: start; }
+.operations-list, .admission-list { list-style: none; padding: 0; }
+.operations-list li { border-bottom: 1px solid var(--line); }
+.operations-list a { display: flex; justify-content: space-between; padding: 20px 0; gap: 12px; flex-wrap: wrap; }
+.operations-list span { color: var(--muted); }
+.schedule-preview { border: 1px solid var(--line); background: var(--white); border-radius: var(--radius); padding: 24px; margin: 16px 0; }
+.schedule-preview summary { cursor: pointer; min-height: 44px; padding: 10px 0; }
+.layout-preview { overflow-x: auto; padding: 12px 0; }
+.layout-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; width: max-content; }
+.layout-row > span:first-child { min-width: 28px; }
+.layout-seat { display: grid; place-items: center; min-width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 4px; font-size: var(--fs-small); }
+.publish-confirm { display: flex; gap: 12px; align-items: start; line-height: 1.7; margin: 20px 0; }
+.publish-confirm input { min-width: 20px; height: 20px; }
+.admission-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.reservation-key { overflow-wrap: anywhere; }
+.admission-status { line-height: 1.8; padding: 12px 0; }
+@media (max-width: 600px) {
+  .operations-page { padding: 20px 20px 60px; }
+  .operations-form { grid-template-columns: minmax(0, 1fr); }
+  .schedule-preview { padding: 16px; }
+}
+
+.reservation-status:not(.pending) { min-height: 150px; }
+@media (max-width: 600px) {
+  .reservation-status:not(.pending) > div { margin-top: 24px; }
+}

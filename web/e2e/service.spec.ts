@@ -30,7 +30,10 @@ test('대기열 없이 가입·공연 선택·선점·테스트 결제·확인',
   await expect(page.getByText('테스트 결제입니다. 카드 정보를 받지 않으며 실제로 청구되지 않습니다.')).toBeVisible();
   await page.getByRole('button', { name: /결제하기/ }).click();
   await expect(page.getByRole('heading', { name: '예매 확정' })).toBeVisible();
-  await expect(page.getByRole('button', { name: '이 예약 취소' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '이 예약 취소' })).toBeVisible();
+  await page.getByRole('button', { name: '이 예약 취소' }).click();
+  await expect(page.getByRole('heading', { name: '취소됨' })).toBeVisible();
+  await expect(page.getByText(/테스트 결제 취소가 완료되었습니다/)).toBeVisible();
   expect(queueRequests).toEqual([]);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await page.screenshot({ path: `artifacts/service-payment-${info.project.name}.png`, fullPage: true });

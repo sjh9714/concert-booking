@@ -33,15 +33,20 @@ export function ReservationPage() {
       }),
     enabled: Boolean(session && Number.isFinite(id)),
     refetchInterval: (query) =>
-      query.state.data?.status === "PENDING" ? 5000 : false,
+      ["PENDING", "CONFIRMED"].includes(query.state.data?.status ?? "") ? 5000 : false,
   });
 
   useEffect(() => {
-    const tick = () => setRemaining(countdown(reservation.data?.expiresAt ?? null));
+    const tick = () => {
+      const data = reservation.data;
+      setRemaining(data?.serverTime && data.expiresAt
+        ? Math.max(0, Math.floor((Date.parse(data.expiresAt) - Date.parse(data.serverTime) - (Date.now() - reservation.dataUpdatedAt)) / 1000))
+        : countdown(data?.expiresAt ?? null));
+    };
     tick();
     const interval = window.setInterval(tick, 1000);
     return () => window.clearInterval(interval);
-  }, [reservation.data?.expiresAt]);
+  }, [reservation.data, reservation.dataUpdatedAt]);
 
   const paymentScope = `payment.${id}`;
   const pay = useMutation({
@@ -125,6 +130,7 @@ export function ReservationPage() {
           </div>
         </div>
         <dl>
+          <div><dt>예약번호</dt><dd className="reservation-key" data-testid="reservation-key">{data.reservationKey}</dd></div>
           <div><dt>좌석</dt><dd>{seats}</dd></div>
           <div><dt>예약 시각</dt><dd>{dateTime(data.createdAt)}</dd></div>
           <div><dt>결제 금액</dt><dd>{currency(data.totalAmount)}</dd></div>
@@ -156,9 +162,16 @@ export function ReservationPage() {
         </section>
       )}
 
+      {data.status === "CONFIRMED" && <section className="admission-status" aria-label="좌석별 입장 상태">
+        <p>입장할 때 운영자에게 예약번호를 제시하세요.</p>
+        {data.admissions.map((seat) => <p key={seat.seatId}>{seatLabel(seat)} · {seat.admittedAt ? `입장 완료 (${dateTime(seat.admittedAt)})` : "입장 전"}</p>)}
+        <p>{data.canCancel ? "공연 시작 전, 입장한 좌석이 없으면 예약 전체를 취소할 수 있습니다." : data.admissions.some(seat => seat.admittedAt) ? "입장 처리된 좌석이 있어 이 예약은 취소할 수 없습니다." : "공연이 시작되어 이 예약은 취소할 수 없습니다."}</p>
+      </section>}
+      {data.paymentStatus === "REFUNDED" && <p role="status">테스트 결제 취소가 완료되었습니다. 실제 금전 환불은 발생하지 않습니다.</p>}
+
       <footer className="reservation-actions">
         <Link className="secondary-button" to="/reservations">내 예매 보기</Link>
-        {pending && (
+        {(data.canCancel ?? pending) && (
           <button className="text-button danger" type="button" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
             {cancel.isPending ? "취소 중" : "이 예약 취소"}
           </button>

@@ -96,6 +96,16 @@ public class Reservation {
         this.status = ReservationStatus.EXPIRED;
     }
 
+    public boolean canCancelConfirmed(LocalDateTime now) {
+        return status == ReservationStatus.CONFIRMED && now.isBefore(schedule.startsAt())
+                && reservationSeats.stream().noneMatch(rs -> rs.getAdmittedAt() != null);
+    }
+
+    public void cancelConfirmed(LocalDateTime now) {
+        if (!canCancelConfirmed(now)) throw new IllegalStateException("공연 시작 전, 입장 전 예약만 취소할 수 있습니다.");
+        this.status = ReservationStatus.CANCELLED;
+    }
+
     public boolean canConfirm() {
         return this.status == ReservationStatus.PENDING;
     }

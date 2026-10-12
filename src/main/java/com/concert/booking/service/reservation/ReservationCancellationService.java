@@ -21,6 +21,8 @@ public class ReservationCancellationService {
     private final ReservationRepository reservationRepository;
     private final OutboxEventService outboxEventService;
     private final SeatReleaseService seatReleaseService;
+    private final com.concert.booking.repository.PaymentRepository paymentRepository;
+    private final com.concert.booking.repository.SeatRepository seatRepository;
     @Value("${reservation.service-mode:false}")
     private boolean serviceMode;
 
@@ -34,6 +36,19 @@ public class ReservationCancellationService {
         }
 
         if (reservation.getStatus() == ReservationStatus.CANCELLED) {
+            return;
+        }
+        if (serviceMode && reservation.getStatus() == ReservationStatus.CONFIRMED) {
+            var now = java.time.LocalDateTime.now();
+            if (!reservation.canCancelConfirmed(now)) {
+                throw new com.concert.booking.common.exception.ConflictException("공연 시작 전이며 입장한 좌석이 없을 때만 취소할 수 있습니다.");
+            }
+            var payment = paymentRepository.findByReservationId(reservationId)
+                    .orElseThrow(() -> new com.concert.booking.common.exception.ConflictException("테스트 결제 정보를 확인할 수 없습니다."));
+            var seatIds = reservation.getReservationSeats().stream().map(rs -> rs.getSeat().getId()).sorted().toList();
+            for (var seat : seatRepository.findAllByIdForUpdate(seatIds)) seat.releaseConfirmed(reservationId);
+            payment.refund();
+            reservation.cancelConfirmed(now);
             return;
         }
         if (!reservation.canCancel()) {

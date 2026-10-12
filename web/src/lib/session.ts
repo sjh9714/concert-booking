@@ -29,6 +29,7 @@ export function writeAuthSession(response: AuthResponse): AuthSession {
       userId: response.userId,
       email: response.email,
       nickname: response.nickname,
+      role: response.role,
     },
   };
   sessionStorage.setItem(AUTH_KEY, JSON.stringify(session));

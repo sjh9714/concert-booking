@@ -57,7 +57,7 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
       <section className="auth-context" aria-hidden="true">
         <p className="eyebrow">TICKETLINE</p>
         <ul className="auth-promises">
-          <li>들어온 순서대로 입장합니다</li>
+          <li>공연을 고르고 좌석을 선택합니다</li>
           <li>고른 좌석은 결제까지 잠가 둡니다</li>
           <li>같은 자리가 두 번 팔리지 않습니다</li>
         </ul>

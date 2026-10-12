@@ -11,6 +11,8 @@ const ReservationPage = lazy(() => import("./pages/ReservationPage").then((modul
 const ReservationsPage = lazy(() => import("./pages/ReservationsPage").then((module) => ({ default: module.ReservationsPage })));
 const SeatsPage = lazy(() => import("./pages/SeatsPage").then((module) => ({ default: module.SeatsPage })));
 
+const OperationsPage = lazy(() => import("./pages/OperationsPage").then((module) => ({ default: module.OperationsPage })));
+
 function Layout() {
   return (
     <>
@@ -39,6 +41,7 @@ export function App() {
           <Route path="seats/:scheduleId" element={<SeatsPage />} />
           <Route path="reservations" element={<ReservationsPage />} />
           <Route path="reservations/:reservationId" element={<ReservationPage />} />
+          <Route path="manage/*" element={<OperationsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

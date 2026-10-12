@@ -17,6 +17,9 @@ import java.util.Optional;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
+    Optional<Reservation> findByReservationKey(java.util.UUID reservationKey);
+    org.springframework.data.domain.Page<Reservation> findByScheduleIdOrderByCreatedAtDesc(Long scheduleId, Pageable pageable);
+
     List<Reservation> findByUserId(Long userId);
 
     @EntityGraph(attributePaths = {"schedule", "schedule.concert", "reservationSeats", "reservationSeats.seat"})

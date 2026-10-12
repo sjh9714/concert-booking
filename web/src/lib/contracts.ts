@@ -4,6 +4,7 @@ export const userSchema = z.object({
   userId: z.number(),
   email: z.email(),
   nickname: z.string(),
+  role: z.enum(["USER", "ADMIN"]).optional(),
 });
 
 export const authResponseSchema = userSchema.extend({
@@ -36,6 +37,9 @@ export const scheduleSchema = z.object({
   totalSeats: z.number(),
   availableSeats: z.number(),
   timeZone: z.string().optional().default("Asia/Seoul"),
+  salesOpenAt: z.string().nullable().optional(),
+  salesCloseAt: z.string().nullable().optional(),
+  bookingStatus: z.enum(["OPEN", "UPCOMING", "CLOSED"]).optional().default("OPEN"),
 });
 
 export const scheduleListSchema = z.array(scheduleSchema);
@@ -117,6 +121,9 @@ export const reservationDetailSchema = reservationBaseSchema.extend({
   concertTitle: z.string(),
   venue: z.string(),
   seats: seatListSchema,
+  serverTime: z.string().optional(),
+  canCancel: z.boolean().optional(),
+  admissions: z.array(z.object({ seatId: z.number(), section: z.string(), rowNumber: z.number(), seatNumber: z.number(), admittedAt: z.string().nullable() })).optional().default([]),
 });
 
 export const paymentSchema = z.object({

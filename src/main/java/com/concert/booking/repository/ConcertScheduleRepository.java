@@ -19,6 +19,10 @@ public interface ConcertScheduleRepository extends JpaRepository<ConcertSchedule
     @Query("SELECT cs FROM ConcertSchedule cs WHERE cs.id = :id")
     Optional<ConcertSchedule> findByIdForUpdate(@Param("id") Long id);
 
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("SELECT cs FROM ConcertSchedule cs WHERE cs.id = :id")
+    Optional<ConcertSchedule> findByIdForShare(@Param("id") Long id);
+
     @Modifying
     @Query("UPDATE ConcertSchedule cs SET cs.availableSeats = cs.totalSeats WHERE cs.id = :id")
     void resetAvailableSeats(@Param("id") Long scheduleId);

@@ -24,9 +24,18 @@ public record ReservationDetailResponse(
         String timeZone,
         OffsetDateTime expiresAt,
         OffsetDateTime createdAt,
-        List<SeatResponse> seats
+        List<SeatResponse> seats,
+        OffsetDateTime serverTime,
+        boolean canCancel,
+        com.concert.booking.domain.PaymentStatus paymentStatus,
+        List<com.concert.booking.dto.operations.OperationsDtos.Admission> admissions
 ) {
     public static ReservationDetailResponse from(Reservation reservation, List<SeatResponse> seats) {
+        return from(reservation, seats, null);
+    }
+
+    public static ReservationDetailResponse from(Reservation reservation, List<SeatResponse> seats, com.concert.booking.domain.PaymentStatus paymentStatus) {
+        var now = java.time.LocalDateTime.now();
         return new ReservationDetailResponse(
                 reservation.getId(),
                 reservation.getReservationKey(),
@@ -40,7 +49,11 @@ public record ReservationDetailResponse(
                 ApiTime.ZONE_ID,
                 ApiTime.toOffset(reservation.getExpiresAt()),
                 ApiTime.toOffset(reservation.getCreatedAt()),
-                seats
+                seats,
+                ApiTime.toOffset(now),
+                reservation.canCancel() || reservation.canCancelConfirmed(now),
+                paymentStatus,
+                reservation.getReservationSeats().stream().map(com.concert.booking.dto.operations.OperationsDtos.Admission::from).toList()
         );
     }
 }

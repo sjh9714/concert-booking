@@ -38,7 +38,7 @@ public class ReservationQueryService {
                 .map(rs -> SeatResponse.from(rs.getSeat()))
                 .toList();
 
-        return ReservationDetailResponse.from(reservation, seats);
+        return ReservationDetailResponse.from(reservation, seats, paymentRepository.findByReservationId(reservationId).map(com.concert.booking.domain.Payment::getStatus).orElse(null));
     }
 
     @Transactional(readOnly = true)

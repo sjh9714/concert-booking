@@ -45,6 +45,7 @@ export function AppHeader() {
             <NavLink to="/reservations" onClick={close}>
               내 예매
             </NavLink>
+            {session.user.role === "ADMIN" && <NavLink to="/manage" onClick={close}>공연 운영</NavLink>}
             <span className="nav-user">{session.user.nickname}</span>
             <button
               className="text-button"

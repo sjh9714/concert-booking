@@ -13,17 +13,29 @@ public record ConcertScheduleResponse(
         LocalTime startTime,
         int totalSeats,
         int availableSeats,
-        String timeZone
+        String timeZone,
+        java.time.OffsetDateTime salesOpenAt,
+        java.time.OffsetDateTime salesCloseAt,
+        String bookingStatus
 ) {
     public static ConcertScheduleResponse from(ConcertSchedule schedule) {
+        return from(schedule, schedule.getAvailableSeats());
+    }
+
+    public static ConcertScheduleResponse from(ConcertSchedule schedule, int availableSeats) {
         return new ConcertScheduleResponse(
                 schedule.getId(),
                 schedule.getConcert().getId(),
                 schedule.getScheduleDate(),
                 schedule.getStartTime(),
                 schedule.getTotalSeats(),
-                schedule.getAvailableSeats(),
-                ApiTime.ZONE_ID
+                availableSeats,
+                ApiTime.ZONE_ID,
+                ApiTime.toOffset(schedule.getSalesOpenAt()),
+                ApiTime.toOffset(schedule.getSalesCloseAt()),
+                schedule.isOnSale(java.time.LocalDateTime.now()) ? "OPEN"
+                        : schedule.getSalesOpenAt() != null && java.time.LocalDateTime.now().isBefore(schedule.getSalesOpenAt()) && !schedule.isSalesClosed()
+                        ? "UPCOMING" : "CLOSED"
         );
     }
 }

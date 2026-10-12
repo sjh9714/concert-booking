@@ -92,6 +92,14 @@ public class Seat {
         return true;
     }
 
+    public void releaseConfirmed(Long reservationId) {
+        if (status != SeatStatus.RESERVED || !java.util.Objects.equals(currentReservationId, reservationId)) {
+            throw new IllegalStateException("해당 예약이 소유한 확정 좌석이 아닙니다.");
+        }
+        status = SeatStatus.AVAILABLE;
+        currentReservationId = null;
+    }
+
     // HELD → RESERVED
     public void reserve() {
         if (this.status != SeatStatus.HELD) {

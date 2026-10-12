@@ -57,6 +57,34 @@ public class ConcertSchedule {
         return schedule;
     }
 
+    @Column(name = "sales_open_at")
+    private LocalDateTime salesOpenAt;
+
+    @Column(name = "sales_close_at")
+    private LocalDateTime salesCloseAt;
+
+    @Column(name = "sales_closed", nullable = false)
+    private boolean salesClosed;
+
+    public LocalDateTime startsAt() { return LocalDateTime.of(scheduleDate, startTime); }
+
+    public boolean isOnSale(LocalDateTime now) {
+        return concert.isPublished() && !salesClosed && now.isBefore(startsAt())
+                && (salesOpenAt == null || !now.isBefore(salesOpenAt))
+                && (salesCloseAt == null || now.isBefore(salesCloseAt));
+    }
+
+    public void prepare(LocalDate date, LocalTime time, LocalDateTime opens, LocalDateTime closes, int count) {
+        this.scheduleDate = date;
+        this.startTime = time;
+        this.salesOpenAt = opens;
+        this.salesCloseAt = closes;
+        this.totalSeats = count;
+        this.availableSeats = count;
+    }
+
+    public void closeSales() { this.salesClosed = true; }
+
     // 잔여 좌석 감소
     public void decreaseAvailableSeats(int count) {
         if (this.availableSeats < count) {

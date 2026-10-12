@@ -40,6 +40,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       schema: userSchema,
       signal: controller.signal,
     })
+      .then((user) => {
+        if (controller.signal.aborted) return;
+        setSession((current) => current ? writeAuthSession({ ...user, token: current.token, expiresAt: current.expiresAt }) : null);
+      })
       .catch((error: unknown) => {
         if (error instanceof ApiError && error.status === 401) logout();
       })

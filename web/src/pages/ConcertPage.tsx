@@ -17,11 +17,13 @@ export function ConcertPage() {
     queryKey: ["concert", id],
     queryFn: () => apiFetch(`/api/concerts/${id}`, { schema: concertSchema }),
     enabled: Number.isFinite(id),
+    refetchInterval: 30000,
   });
   const schedules = useQuery({
     queryKey: ["concert", id, "schedules"],
     queryFn: () => apiFetch(`/api/concerts/${id}/schedules`, { schema: scheduleListSchema }),
     enabled: Number.isFinite(id),
+    refetchInterval: 30000,
   });
 
   if (concert.isLoading || schedules.isLoading) return <LoadingState />;
@@ -99,7 +101,7 @@ export function ConcertPage() {
             className="schedule-row"
             type="button"
             key={schedule.id}
-            disabled={schedule.availableSeats === 0}
+            disabled={schedule.availableSeats === 0 || schedule.bookingStatus !== "OPEN"}
             onClick={() => startBooking(schedule.id)}
           >
             <time dateTime={`${schedule.scheduleDate}T${schedule.startTime}`}>
@@ -110,7 +112,7 @@ export function ConcertPage() {
                 ? "매진"
                 : `${schedule.availableSeats.toLocaleString("ko-KR")}석 남음`}
             </span>
-            <strong>{schedule.availableSeats === 0 ? "선택 불가" : "예매하기"}</strong>
+            <strong>{schedule.bookingStatus === "UPCOMING" ? "판매 예정" : schedule.bookingStatus === "CLOSED" ? "판매 마감" : schedule.availableSeats === 0 ? "선택 불가" : "예매하기"}</strong>
             <ArrowRight aria-hidden="true" />
           </button>
         ))}

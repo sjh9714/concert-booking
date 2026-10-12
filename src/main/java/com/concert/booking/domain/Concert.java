@@ -28,6 +28,21 @@ public class Concert {
     @Column(nullable = false)
     private String artist;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private ConcertStatus status = ConcertStatus.PUBLISHED;
+
+    public static Concert draft(String title, String description, String venue, String artist) {
+        Concert concert = create(title, description, venue, artist);
+        concert.status = ConcertStatus.DRAFT;
+        return concert;
+    }
+
+    public void publish() { this.status = ConcertStatus.PUBLISHED; }
+    public boolean isPublished() { return status == ConcertStatus.PUBLISHED; }
+    public void updateDescription(String description) { this.description = description; }
+
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

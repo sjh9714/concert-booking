@@ -46,6 +46,9 @@ public class ReservationCreationService {
                 .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
 
         ConcertSchedule schedule = findSchedule(command.request().scheduleId(), mode);
+        if (mode == ReservationCreationMode.SEAT_LOCK && !schedule.isOnSale(LocalDateTime.now())) {
+            throw new com.concert.booking.common.exception.ConflictException("현재 예매 가능한 기간이 아닙니다.");
+        }
         List<Seat> seats = findAvailableSeats(command, mode);
         if (seats.size() != command.sortedSeatIds().size()) {
             throw new SeatNotAvailableException("선택한 좌석 중 이미 예매된 좌석이 있습니다.");
@@ -84,7 +87,9 @@ public class ReservationCreationService {
         return switch (mode) {
             case PESSIMISTIC, DISTRIBUTED -> concertScheduleRepository.findByIdForUpdate(scheduleId)
                     .orElseThrow(() -> new IllegalArgumentException("스케줄을 찾을 수 없습니다."));
-            case SEAT_LOCK, OPTIMISTIC -> concertScheduleRepository.findById(scheduleId)
+            case SEAT_LOCK -> concertScheduleRepository.findByIdForShare(scheduleId)
+                    .orElseThrow(() -> new IllegalArgumentException("스케줄을 찾을 수 없습니다."));
+            case OPTIMISTIC -> concertScheduleRepository.findById(scheduleId)
                     .orElseThrow(() -> new IllegalArgumentException("스케줄을 찾을 수 없습니다."));
         };
     }
