@@ -10,7 +10,12 @@ const output = process.env.BENCH_OUTPUT ?? 'docs/evidence/service-v1-2026-10-12/
 const pg = query => execFileSync('docker', ['exec', db, 'psql', '-U', 'concert', '-d', 'concert', '-At', '-c', query], { encoding: 'utf8' }).trim();
 mkdirSync(output, { recursive: true });
 pg('CREATE EXTENSION IF NOT EXISTS pg_stat_statements');
-const metadata = { date: new Date().toISOString(), revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), patch: execFileSync('git', ['diff', '--stat'], { encoding: 'utf8' }).trim(), node: process.version, machine: { platform: platform(), arch: arch(), cpu: cpus()[0].model, cores: cpus().length, memory: totalmem() }, postgres: pg('SELECT version()'), workload: '4 published shows, one 48-seat schedule each, 12 users; each worker reads show + seats, holds one of 8 shared seats, pays every fourth successful iteration, cancels; closed loop, no think time', stages: [1, 4, 12], iterationsPerWorker: 20, repetitions: 3, warmup: 'same workload, run 0 excluded', queryStats: 'per measured run; includes application SQL, excludes setup; pg_stat_activity sampled about every 100ms; short lock waits may be missed' };
+const metadata = { date: new Date().toISOString(), revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), patch: execFileSync('git', ['diff', '--stat'], { encoding: 'utf8' }).trim(), node: process.version, machine: { platform: platform(), arch: arch(), cpu: cpus()[0].model, cores: cpus().length, memory: totalmem() }, postgres: pg('SELECT version()'), workload: '4 published shows, one 48-seat schedule each, 12 users; each worker reads show + seats, holds one of 8 shared seats, pays every fourth successful iteration, cancels; closed loop, no think time', stages: [1, 4, 12], iterationsPerWorker: 100, repetitions: 3, warmup: 'same workload, run 0 excluded', queryStats: 'per measured run; includes application SQL, excludes setup; pg_stat_activity sampled about every 100ms; short lock waits may be missed' };
+metadata.containerRuntime = {
+  docker: execFileSync('docker', ['info', '--format', '{{.ServerVersion}}; CPUs={{.NCPU}}; Memory={{.MemTotal}}'], { encoding: 'utf8' }).trim(),
+  appImage: execFileSync('docker', ['inspect', db.replace('-postgres-', '-app-'), '--format', '{{.Image}}'], { encoding: 'utf8' }).trim(),
+  java: execFileSync('docker', ['exec', db.replace('-postgres-', '-app-'), 'java', '--version'], { encoding: 'utf8' }).trim(),
+};
 writeFileSync(`${output}/environment.json`, JSON.stringify(metadata, null, 2));
 async function http(path, user, data, method = data === undefined ? 'GET' : 'POST', key) {
   const response = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...(user ? { Authorization: `Bearer ${user.token}` } : {}), ...(key ? { 'Idempotency-Key': key } : {}) }, body: data === undefined ? undefined : JSON.stringify(data), signal: AbortSignal.timeout(10000) });
@@ -27,7 +32,7 @@ function sampleLocks() {
 }
 const admin = await required('/api/auth/login', null, { email: process.env.DEMO_OPERATOR_EMAIL, password: process.env.DEMO_OPERATOR_PASSWORD });
 for (let run = 0; run <= 3; run++) {
-  const users = [], shows = [], rows = [];
+  const users = [], shows = [], rows = [], stageDurations = [];
   for (let i = 0; i < 12; i++) {
     const credentials = { email: `${crypto.randomUUID()}@example.com`, password: 'LocalMeasure123!', nickname: `측정 관객 ${i}` };
     await required('/api/auth/signup', null, credentials);
@@ -62,10 +67,11 @@ for (let run = 0; run <= 3; run++) {
         }
       }
     }));
-    console.log(JSON.stringify({ run, concurrency, elapsedMs: performance.now() - started, requests: rows.filter(r => r.concurrency === concurrency).length }));
+    const stage = { run, concurrency, elapsedMs: performance.now() - started, requests: rows.filter(r => r.concurrency === concurrency).length };
+      stageDurations.push(stage); console.log(JSON.stringify(stage));
   }
   const locks = stop();
   const queries = pg("select coalesce(json_agg(t),'[]') from (select query,calls,rows,total_exec_time,mean_exec_time,shared_blks_hit,shared_blks_read from pg_stat_statements where dbid=(select oid from pg_database where datname=current_database()) and query not like '%pg_stat_%' order by total_exec_time desc limit 30)t");
   const unresolved = pg(`select count(*) from reservations where schedule_id in (${shows.map(s => s.schedule).join(',')}) and status <> 'CANCELLED'`);
-  writeFileSync(`${output}/run-${run}.json`, JSON.stringify({ countsBefore: counts, unresolvedReservations: Number(unresolved), samples: rows, lockSamples: locks, queries: JSON.parse(queries) }, null, 2));
+  writeFileSync(`${output}/run-${run}.json`, JSON.stringify({ countsBefore: counts, unresolvedReservations: Number(unresolved), samples: rows, stageDurations, lockSamples: locks, queries: JSON.parse(queries) }, null, 2));
 }
