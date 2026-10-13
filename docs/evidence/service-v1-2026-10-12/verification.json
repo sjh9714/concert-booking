@@ -1,0 +1,276 @@
+{
+  "scope": "local service implementation; no deployment",
+  "backend": {
+    "tests": 117,
+    "failures": 0,
+    "skipped": 0,
+    "testSuites": [
+      {
+        "name": "com.concert.booking.ConcertBookingApplicationTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.domain.ReservationStatePolicyTest",
+        "tests": 3,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.AccessControlIntegrationTest",
+        "tests": 6,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.ActuatorSecurityIntegrationTest",
+        "tests": 2,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.AdminSecurityIntegrationTest",
+        "tests": 2,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.AuthIntegrationTest",
+        "tests": 5,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.BookingFlowIntegrationTest",
+        "tests": 2,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.ConcurrencyIntegrationTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.DistributedLockConcurrencyTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.DistributedLockStockFailureIntegrationTest",
+        "tests": 3,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.KafkaDltReplayIntegrationTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.KafkaEventTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.LoadTestAdminControllerIntegrationTest",
+        "tests": 3,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.LoadTestAdminControllerProdProfileTest",
+        "tests": 2,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.OptimisticLockConcurrencyTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.OutboxIntegrationTest",
+        "tests": 9,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.OutboxMetricsSnapshotSchedulingIntegrationTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.PaymentIdempotencyIntegrationTest",
+        "tests": 5,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.PrometheusScrapeContractIntegrationTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.QueueServiceTest",
+        "tests": 8,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.QueueTokenPolicyIntegrationTest",
+        "tests": 8,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.ReservationIdempotencyIntegrationTest",
+        "tests": 5,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.ReservationStateTransitionRaceIntegrationTest",
+        "tests": 6,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.SchedulerConfigIntegrationTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.SeatReleaseIdempotencyIntegrationTest",
+        "tests": 5,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.SeatScheduleValidationIntegrationTest",
+        "tests": 2,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.ServiceBookingIntegrationTest",
+        "tests": 7,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.ServiceMigrationTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.ServiceOperationsIntegrationTest",
+        "tests": 10,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.integration.StockReconciliationIntegrationTest",
+        "tests": 5,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.observability.BookingMetricsTest",
+        "tests": 4,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.observability.OutboxMetricsSnapshotTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.concert.booking.service.reservation.DistributedLockReservationServiceStockFailureTest",
+        "tests": 4,
+        "failures": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "frontendUnit": {
+    "tests": 14,
+    "failures": 0
+  },
+  "runtime": "PostgreSQL 16, Java 21, built React/Nginx containers; no Redis/Kafka for default service",
+  "e2e": {
+    "tests": 6,
+    "failures": 0,
+    "viewport": "1280x720 desktop and Pixel 7 mobile",
+    "additional": "Booking changed cancellation explanation verified by two repeated operator/audience E2E tests"
+  },
+  "measurement": {
+    "warmupRuns": 1,
+    "measuredRuns": 3,
+    "stages": [
+      1,
+      4,
+      12
+    ],
+    "iterationsPerWorker": 100,
+    "systemErrors": 0
+  },
+  "sourceLogs": {
+    "backend": {
+      "command": "./gradlew test",
+      "artifact": "backend-outcomes.txt"
+    },
+    "e2e": {
+      "command": "npx playwright test -c playwright.service.config.ts",
+      "artifact": "e2e-outcomes.txt"
+    }
+  },
+  "verifiedAt": "2026-10-13",
+  "shutdown": {
+    "checkedAt": "2026-10-13T00:05:42.772842+00:00",
+    "containers": [
+      {
+        "name": "concert-v1-web-1",
+        "status": "exited",
+        "exitCode": 0,
+        "finishedAt": "2026-10-13T00:05:01.998460382Z"
+      },
+      {
+        "name": "concert-v1-app-1",
+        "status": "exited",
+        "exitCode": 143,
+        "finishedAt": "2026-10-13T00:05:02.389098882Z"
+      },
+      {
+        "name": "concert-v1-postgres-1",
+        "status": "exited",
+        "exitCode": 0,
+        "finishedAt": "2026-10-13T00:05:02.613338632Z"
+      }
+    ],
+    "volume": {
+      "name": "concert-v1_service-db",
+      "preserved": true
+    },
+    "ports": {
+      "4176": "closed",
+      "18082": "closed",
+      "15433": "closed"
+    },
+    "dockerEngine": "stopped; docker info could not connect"
+  },
+  "applicationRevision": "00224d51e93ba304877b619b5471a6dddf9d4007",
+  "revisionNote": "Application source verified before commit; remaining changes are documentation, evidence and measurement output handling."
+}

@@ -1,0 +1,7 @@
+  ✓  1 [desktop] › e2e/operations.spec.ts:4:1 › 운영자가 준비한 공연을 관객이 예매하고 좌석별로 입장한다 (7.0s)
+  ✓  2 [desktop] › e2e/service.spec.ts:25:1 › 대기열 없이 가입·공연 선택·선점·테스트 결제·확인 (2.1s)
+  ✓  3 [desktop] › e2e/service.spec.ts:44:1 › 취소 응답 직후 좌석을 다시 선택하고 재예약한다 (4.1s)
+  ✓  4 [mobile] › e2e/operations.spec.ts:4:1 › 운영자가 준비한 공연을 관객이 예매하고 좌석별로 입장한다 (7.1s)
+  ✓  5 [mobile] › e2e/service.spec.ts:25:1 › 대기열 없이 가입·공연 선택·선점·테스트 결제·확인 (1.8s)
+  ✓  6 [mobile] › e2e/service.spec.ts:44:1 › 취소 응답 직후 좌석을 다시 선택하고 재예약한다 (2.6s)
+  6 passed (26.0s)

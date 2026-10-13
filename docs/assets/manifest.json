@@ -1,9 +1,16 @@
 {
-  "capturedAt": "2026-10-03",
-  "conditions": "실제 로컬 compose.service.yml. 좌석 선점·테스트 결제 후 확인 화면.",
+  "capturedAt": "2026-10-12",
+  "conditions": "compose.service.yml 실제 API. 운영자 공연 공개와 관객 테스트 결제·좌석별 입장. 예전 demo 이미지는 이전 기록으로 보존.",
   "sha256": {
     "screens/demo-desktop.png": "4f4177662ffa29549d489aea52b8d2137cb0c621caae645bce407dd8ca5183b5",
     "screens/demo-mobile.png": "075c1e80e8390cf38234babcd8dbf062544257f6fbc192c0c00116a5b2738541",
-    "architecture/request-flow.svg": "2486c6f37bc1681881924e6d9316b4b8b547c5d3b48e8ef27e71ca257ae0473e"
+    "architecture/request-flow.svg": "2486c6f37bc1681881924e6d9316b4b8b547c5d3b48e8ef27e71ca257ae0473e",
+    "screens/admission-mobile.png": "874f9483f30636a52288f2f398e00a35958eb57f072089144abfdf4462b26ce6",
+    "screens/operations-mobile.png": "c48ac6f471fdeeb17075cc371299d8e57d799edd8b91176c0d680c7302663f18",
+    "screens/seat-selection.png": "6fb80daec3fdfebc059e980a294ba8d77319b6cf526d4c3f103cc5e36c99afeb",
+    "screens/operations-desktop.png": "75fee55e3fb1e0356247b1cec72e4bc778bfc57eba97568e3e2e83edea7987ea",
+    "architecture/event-recovery-boundaries.png": "f28590f4247be3e4a69492a7a7e2b0b44e9866bff6fd2ef19d6940e68d3c1ead",
+    "architecture/overview-2026.svg": "5ad22d0cdbacf69dd61cf5ae824c47860bc5659740f88b476d768d8d49de31cd",
+    "architecture/seat-loser-recovery.png": "20968b76318395b1d1beebc590812c6026ddf572b7ae657c33d52b85d2a8d96b"
   }
 }

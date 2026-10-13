@@ -1,0 +1,615 @@
+{
+  "percentileMethod": "nearest rank on sorted samples; successful requests only",
+  "warmupExcluded": 0,
+  "runs": [
+    {
+      "run": 1,
+      "raw": "run-1.json",
+      "countsBefore": {
+        "concerts": 15,
+        "seats": 720,
+        "reservations": 1564
+      },
+      "outcomes": {
+        "success": 6770,
+        "business_rejection": 194
+      },
+      "stageDurations": [
+        {
+          "run": 1,
+          "concurrency": 1,
+          "elapsedMs": 1441.1314999999995,
+          "requests": 425
+        },
+        {
+          "run": 1,
+          "concurrency": 4,
+          "elapsedMs": 1476.6269159999993,
+          "requests": 1700
+        },
+        {
+          "run": 1,
+          "concurrency": 12,
+          "elapsedMs": 2012.6618749999998,
+          "requests": 4839
+        }
+      ],
+      "lockSampleCount": 30,
+      "maxObservedLockWaiters": 0,
+      "operations": [
+        {
+          "concurrency": 1,
+          "operation": "cancel_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 2.909,
+          "successP95ms": 5.573,
+          "successMaxMs": 8.88012499999968
+        },
+        {
+          "concurrency": 1,
+          "operation": "hold_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 4.001,
+          "successP95ms": 8.41,
+          "successMaxMs": 12.581124999998792
+        },
+        {
+          "concurrency": 1,
+          "operation": "payment_http",
+          "attempts": 25,
+          "outcomes": {
+            "success": 25
+          },
+          "successP50ms": 3.539,
+          "successP95ms": 7.016,
+          "successMaxMs": 8.764458999999988
+        },
+        {
+          "concurrency": 1,
+          "operation": "seats_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 2.378,
+          "successP95ms": 4.061,
+          "successMaxMs": 7.171916999999667
+        },
+        {
+          "concurrency": 1,
+          "operation": "show_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 2.461,
+          "successP95ms": 4.08,
+          "successMaxMs": 24.171124999998938
+        },
+        {
+          "concurrency": 4,
+          "operation": "cancel_http",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 3.078,
+          "successP95ms": 5.325,
+          "successMaxMs": 9.782916000000114
+        },
+        {
+          "concurrency": 4,
+          "operation": "hold_http",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 4.435,
+          "successP95ms": 7.903,
+          "successMaxMs": 13.595417000000452
+        },
+        {
+          "concurrency": 4,
+          "operation": "payment_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 3.703,
+          "successP95ms": 6.674,
+          "successMaxMs": 9.999417000000903
+        },
+        {
+          "concurrency": 4,
+          "operation": "seats_http",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 2.603,
+          "successP95ms": 4.549,
+          "successMaxMs": 13.067958000001454
+        },
+        {
+          "concurrency": 4,
+          "operation": "show_http",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 2.462,
+          "successP95ms": 4.784,
+          "successMaxMs": 12.341333000000304
+        },
+        {
+          "concurrency": 12,
+          "operation": "cancel_http",
+          "attempts": 1006,
+          "outcomes": {
+            "success": 1006
+          },
+          "successP50ms": 4.551,
+          "successP95ms": 8.543,
+          "successMaxMs": 18.496790999999575
+        },
+        {
+          "concurrency": 12,
+          "operation": "hold_http",
+          "attempts": 1200,
+          "outcomes": {
+            "success": 1006,
+            "business_rejection": 194
+          },
+          "successP50ms": 6.435,
+          "successP95ms": 11.244,
+          "successMaxMs": 29.496375000002445
+        },
+        {
+          "concurrency": 12,
+          "operation": "payment_http",
+          "attempts": 233,
+          "outcomes": {
+            "success": 233
+          },
+          "successP50ms": 5.351,
+          "successP95ms": 10.04,
+          "successMaxMs": 17.227582999999868
+        },
+        {
+          "concurrency": 12,
+          "operation": "seats_http",
+          "attempts": 1200,
+          "outcomes": {
+            "success": 1200
+          },
+          "successP50ms": 3.348,
+          "successP95ms": 6.277,
+          "successMaxMs": 24.86633299999812
+        },
+        {
+          "concurrency": 12,
+          "operation": "show_http",
+          "attempts": 1200,
+          "outcomes": {
+            "success": 1200
+          },
+          "successP50ms": 3.435,
+          "successP95ms": 6.165,
+          "successMaxMs": 17.362959000000046
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "raw": "run-2.json",
+      "countsBefore": {
+        "concerts": 19,
+        "seats": 912,
+        "reservations": 3070
+      },
+      "outcomes": {
+        "success": 6895,
+        "business_rejection": 139
+      },
+      "stageDurations": [
+        {
+          "run": 2,
+          "concurrency": 1,
+          "elapsedMs": 1247.7681249999987,
+          "requests": 425
+        },
+        {
+          "run": 2,
+          "concurrency": 4,
+          "elapsedMs": 1263.6961249999986,
+          "requests": 1700
+        },
+        {
+          "run": 2,
+          "concurrency": 12,
+          "elapsedMs": 2004.6875,
+          "requests": 4909
+        }
+      ],
+      "lockSampleCount": 28,
+      "maxObservedLockWaiters": 1,
+      "operations": [
+        {
+          "concurrency": 1,
+          "operation": "cancel_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 2.837,
+          "successP95ms": 4.222,
+          "successMaxMs": 5.79620900000009
+        },
+        {
+          "concurrency": 1,
+          "operation": "hold_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 3.595,
+          "successP95ms": 5.913,
+          "successMaxMs": 7.5187909999986005
+        },
+        {
+          "concurrency": 1,
+          "operation": "payment_http",
+          "attempts": 25,
+          "outcomes": {
+            "success": 25
+          },
+          "successP50ms": 3.237,
+          "successP95ms": 5.226,
+          "successMaxMs": 10.477749999998196
+        },
+        {
+          "concurrency": 1,
+          "operation": "seats_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 2.274,
+          "successP95ms": 2.945,
+          "successMaxMs": 3.4822500000009313
+        },
+        {
+          "concurrency": 1,
+          "operation": "show_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 2.316,
+          "successP95ms": 3.312,
+          "successMaxMs": 5.633208000002924
+        },
+        {
+          "concurrency": 4,
+          "operation": "cancel_http",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 2.672,
+          "successP95ms": 4.927,
+          "successMaxMs": 16.057542000002286
+        },
+        {
+          "concurrency": 4,
+          "operation": "hold_http",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 3.561,
+          "successP95ms": 6.323,
+          "successMaxMs": 21.976666999998997
+        },
+        {
+          "concurrency": 4,
+          "operation": "payment_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 3.159,
+          "successP95ms": 6.461,
+          "successMaxMs": 11.323749999999563
+        },
+        {
+          "concurrency": 4,
+          "operation": "seats_http",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 2.19,
+          "successP95ms": 4.073,
+          "successMaxMs": 7.245582999999897
+        },
+        {
+          "concurrency": 4,
+          "operation": "show_http",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 2.203,
+          "successP95ms": 4.223,
+          "successMaxMs": 9.792499999999563
+        },
+        {
+          "concurrency": 12,
+          "operation": "cancel_http",
+          "attempts": 1061,
+          "outcomes": {
+            "success": 1061
+          },
+          "successP50ms": 4.484,
+          "successP95ms": 8.887,
+          "successMaxMs": 15.542457999999897
+        },
+        {
+          "concurrency": 12,
+          "operation": "hold_http",
+          "attempts": 1200,
+          "outcomes": {
+            "success": 1061,
+            "business_rejection": 139
+          },
+          "successP50ms": 6.298,
+          "successP95ms": 12.123,
+          "successMaxMs": 21.89483399999881
+        },
+        {
+          "concurrency": 12,
+          "operation": "payment_http",
+          "attempts": 248,
+          "outcomes": {
+            "success": 248
+          },
+          "successP50ms": 5.28,
+          "successP95ms": 8.997,
+          "successMaxMs": 13.65745799999786
+        },
+        {
+          "concurrency": 12,
+          "operation": "seats_http",
+          "attempts": 1200,
+          "outcomes": {
+            "success": 1200
+          },
+          "successP50ms": 3.148,
+          "successP95ms": 5.989,
+          "successMaxMs": 9.917915999998513
+        },
+        {
+          "concurrency": 12,
+          "operation": "show_http",
+          "attempts": 1200,
+          "outcomes": {
+            "success": 1200
+          },
+          "successP50ms": 3.317,
+          "successP95ms": 6.35,
+          "successMaxMs": 11.934709000001021
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "raw": "run-3.json",
+      "countsBefore": {
+        "concerts": 23,
+        "seats": 1104,
+        "reservations": 4631
+      },
+      "outcomes": {
+        "success": 6743,
+        "business_rejection": 204
+      },
+      "stageDurations": [
+        {
+          "run": 3,
+          "concurrency": 1,
+          "elapsedMs": 1297.0023329999967,
+          "requests": 425
+        },
+        {
+          "run": 3,
+          "concurrency": 4,
+          "elapsedMs": 1289.578040999997,
+          "requests": 1700
+        },
+        {
+          "run": 3,
+          "concurrency": 12,
+          "elapsedMs": 1839.3173339999994,
+          "requests": 4822
+        }
+      ],
+      "lockSampleCount": 28,
+      "maxObservedLockWaiters": 1,
+      "operations": [
+        {
+          "concurrency": 1,
+          "operation": "cancel_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 3.088,
+          "successP95ms": 4.094,
+          "successMaxMs": 7.804333000000042
+        },
+        {
+          "concurrency": 1,
+          "operation": "hold_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 3.731,
+          "successP95ms": 6.436,
+          "successMaxMs": 22.800624999999854
+        },
+        {
+          "concurrency": 1,
+          "operation": "payment_http",
+          "attempts": 25,
+          "outcomes": {
+            "success": 25
+          },
+          "successP50ms": 3.52,
+          "successP95ms": 4.604,
+          "successMaxMs": 4.69550000000163
+        },
+        {
+          "concurrency": 1,
+          "operation": "seats_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 2.263,
+          "successP95ms": 2.849,
+          "successMaxMs": 5.093834000002971
+        },
+        {
+          "concurrency": 1,
+          "operation": "show_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 2.381,
+          "successP95ms": 3.15,
+          "successMaxMs": 4.147916000001715
+        },
+        {
+          "concurrency": 4,
+          "operation": "cancel_http",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 2.895,
+          "successP95ms": 5.071,
+          "successMaxMs": 6.916874999998981
+        },
+        {
+          "concurrency": 4,
+          "operation": "hold_http",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 3.611,
+          "successP95ms": 6.406,
+          "successMaxMs": 9.91412499999933
+        },
+        {
+          "concurrency": 4,
+          "operation": "payment_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 3.347,
+          "successP95ms": 5.28,
+          "successMaxMs": 6.437583999999333
+        },
+        {
+          "concurrency": 4,
+          "operation": "seats_http",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 2.14,
+          "successP95ms": 4.374,
+          "successMaxMs": 7.998916000000463
+        },
+        {
+          "concurrency": 4,
+          "operation": "show_http",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 2.263,
+          "successP95ms": 4.201,
+          "successMaxMs": 6.433666999997513
+        },
+        {
+          "concurrency": 12,
+          "operation": "cancel_http",
+          "attempts": 996,
+          "outcomes": {
+            "success": 996
+          },
+          "successP50ms": 4.305,
+          "successP95ms": 7.916,
+          "successMaxMs": 14.500584000001254
+        },
+        {
+          "concurrency": 12,
+          "operation": "hold_http",
+          "attempts": 1200,
+          "outcomes": {
+            "success": 996,
+            "business_rejection": 204
+          },
+          "successP50ms": 5.83,
+          "successP95ms": 9.866,
+          "successMaxMs": 15.880666000000929
+        },
+        {
+          "concurrency": 12,
+          "operation": "payment_http",
+          "attempts": 226,
+          "outcomes": {
+            "success": 226
+          },
+          "successP50ms": 4.986,
+          "successP95ms": 9.571,
+          "successMaxMs": 15.872792000001937
+        },
+        {
+          "concurrency": 12,
+          "operation": "seats_http",
+          "attempts": 1200,
+          "outcomes": {
+            "success": 1200
+          },
+          "successP50ms": 3.003,
+          "successP95ms": 5.708,
+          "successMaxMs": 15.369708000001992
+        },
+        {
+          "concurrency": 12,
+          "operation": "show_http",
+          "attempts": 1200,
+          "outcomes": {
+            "success": 1200
+          },
+          "successP50ms": 3.21,
+          "successP95ms": 5.451,
+          "successMaxMs": 11.263874999996915
+        }
+      ]
+    }
+  ]
+}

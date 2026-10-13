@@ -1,7 +1,8 @@
 # README 이미지와 구조도
 
-- 촬영·검증일: 2026-10-03.
-- 화면 조건: 실제 로컬 compose.service.yml. 좌석 선점·테스트 결제 후 확인 화면.
+- 현재 화면 촬영·검증일: 2026-10-12.
+- `operations-desktop.png`, `operations-mobile.png`, `admission-mobile.png`: 새 운영자·관객 API를 사용하는 Playwright 화면 캡처.
+- 이전 `demo-*.png` 화면 조건: 실제 로컬 compose.service.yml. 좌석 선점·테스트 결제 후 확인 화면.
 - `screens/demo-desktop.png`는 실제 브라우저 캡처입니다. 숫자·배지를 이미지 편집으로 바꾸지 않았습니다.
 - `screens/demo-mobile.png`가 있으면 같은 흐름의 모바일 캡처입니다.
 - `architecture/request-flow.svg`는 현재 구현의 핵심 판단을 설명하는 편집 가능한 원본입니다. 전체 인프라 배치도를 뜻하지 않습니다.

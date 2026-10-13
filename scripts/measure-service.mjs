@@ -1,12 +1,13 @@
 /** Local HTTP workload. Never writes account tokens or operator passwords to evidence. */
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { cpus, totalmem, platform, arch } from 'node:os';
 import { performance } from 'node:perf_hooks';
 process.loadEnvFile(process.env.BENCH_ENV ?? '.env.service');
 const base = process.env.BENCH_API_URL ?? 'http://localhost:18082';
 const db = process.env.BENCH_DB_CONTAINER ?? 'concert-v1-postgres-1';
-const output = process.env.BENCH_OUTPUT ?? 'docs/evidence/service-v1-2026-10-12/mixed';
+const output = process.env.BENCH_OUTPUT ?? `artifacts/service-measure-${Date.now()}`;
+if (existsSync(`${output}/environment.json`)) throw new Error('Evidence already exists; choose a new BENCH_OUTPUT directory.');
 const pg = query => execFileSync('docker', ['exec', db, 'psql', '-U', 'concert', '-d', 'concert', '-At', '-c', query], { encoding: 'utf8' }).trim();
 mkdirSync(output, { recursive: true });
 pg('CREATE EXTENSION IF NOT EXISTS pg_stat_statements');

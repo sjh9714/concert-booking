@@ -1,0 +1,29 @@
+{
+  "date": "2026-10-12T08:23:53.271Z",
+  "revision": "00224d51e93ba304877b619b5471a6dddf9d4007",
+  "patch": "README.md                 | 54 ++++++++++++++++----------------\n docs/ARCHITECTURE.md      |  2 ++\n docs/PERF_RESULT.md       |  2 ++\n docs/SERVICE_GUIDE.md     | 79 ++++++++++++++++++++++++++++++++++-------------\n docs/assets/README.md     |  5 +--\n docs/assets/manifest.json | 13 ++++++--\n 6 files changed, 101 insertions(+), 54 deletions(-)",
+  "node": "v22.23.2",
+  "machine": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M4",
+    "cores": 10,
+    "memory": 17179869184
+  },
+  "postgres": "PostgreSQL 16.15 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+  "workload": "4 published shows, one 48-seat schedule each, 12 users; each worker reads show + seats, holds one of 8 shared seats, pays every fourth successful iteration, cancels; closed loop, no think time",
+  "stages": [
+    1,
+    4,
+    12
+  ],
+  "iterationsPerWorker": 100,
+  "repetitions": 3,
+  "warmup": "same workload, run 0 excluded",
+  "queryStats": "per measured run; includes application SQL, excludes setup; pg_stat_activity sampled about every 100ms; short lock waits may be missed",
+  "containerRuntime": {
+    "docker": "29.4.3; CPUs=10; Memory=8321712128",
+    "appImage": "sha256:133123c0f6137c92e60f12b06dfb4be18aa18b86df9e10c7e464fbbe87a20fe0",
+    "java": "openjdk 21.0.12.1 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)"
+  }
+}

@@ -1,3 +1,5 @@
+> 과거 전략 비교 실험 문서입니다. 2026-10-12의 기본 서비스는 [현재 코드 안내](SERVICE_GUIDE.md)와 [검증 기록](VERIFICATION.md)에서 확인합니다. 기존 기록을 새 서비스의 성능 결과로 재사용하지 않습니다.
+
 > 기존 Redis·Kafka·락 전략 실험의 참고 문서입니다. 기본 `service` 모드의 흐름·보장 범위·읽는 순서는 [SERVICE_GUIDE.md](SERVICE_GUIDE.md)를 우선합니다.
 
 # Concert Booking Architecture
