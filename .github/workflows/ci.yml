@@ -137,6 +137,10 @@ jobs:
           node --check k6/scenario-d.js
           node --check k6/scenario-e.js
           node --check k6/scenario-f.js
+          node --check k6/scenario-retry.js
+          bash -n scripts/bench/run-story.sh
+          bash -n scripts/bench/run-cancel-replay.sh
+          python3 -m py_compile scripts/bench/record-environment.py scripts/bench/summarize.py scripts/bench/cancel-replay.py
 
       - name: Check monitoring template syntax
         run: |
@@ -151,6 +155,7 @@ jobs:
           docker compose -f docker-compose.yml -f docker-compose.demo.yml config >/dev/null
           docker compose -f docker-compose.yml -f docker-compose.e2e.yml config >/dev/null
           docker compose -f docker-compose.yml -f docker-compose.monitoring.yml config >/dev/null
+          docker compose -f docker-compose.yml -f compose.bench.yml config >/dev/null
           docker run --rm \
             --entrypoint promtool \
             -v "$PWD/monitoring:/etc/prometheus" \
@@ -196,12 +201,34 @@ jobs:
           svg = Path("docs/assets/architecture/request-flow.svg")
           ET.parse(svg)
           for reference in (
-              "docs/assets/screens/demo-desktop.png",
+              "docs/assets/screens/operations-desktop.png",
               "docs/VERIFICATION.md",
               "docs/SERVICE_GUIDE.md",
           ):
               if reference not in readme or not Path(reference).is_file():
                   raise SystemExit(f"Missing current service evidence: {reference}")
+
+          # README 의 문제 네 가지는 그림(밝은 판, 어두운 판)과 측정 요약을 함께 가리켜야 한다.
+          import json
+          stories = {
+              "story-hot-seat": "2026-11-30-hot-seat",
+              "story-counter-row": "2026-11-30-counter-row",
+              "story-retry": "2026-11-30-retry",
+              "story-cancel-replay": "2026-11-30-cancel-replay",
+          }
+          for diagram, evidence in stories.items():
+              for theme in ("light", "dark"):
+                  figure = f"docs/assets/architecture/{diagram}-{theme}.svg"
+                  if figure not in readme:
+                      raise SystemExit(f"README must show {figure}")
+                  ET.parse(figure)
+              summary = Path(f"docs/evidence/{evidence}/summary.json")
+              if str(summary) not in readme:
+                  raise SystemExit(f"README must cite {summary}")
+              json.loads(summary.read_text(encoding="utf-8"))
+              environment = json.loads((summary.parent / "environment.json").read_text(encoding="utf-8"))
+              if environment.get("uncommittedTrackedChanges"):
+                  raise SystemExit(f"{evidence} was measured on uncommitted code")
           guide = Path("docs/SERVICE_GUIDE.md").read_text(encoding="utf-8")
           if "assets/architecture/request-flow.svg" not in guide or "그림 설명:" not in guide:
               raise SystemExit("SERVICE_GUIDE.md must describe the current request-flow diagram")
@@ -211,7 +238,7 @@ jobs:
 
       - name: Inspect k6 scenarios
         run: |
-          for scenario in a b c d e f; do
+          for scenario in a b c d e f retry; do
             docker run --rm \
               -v "$PWD:/work" \
               -w /work \

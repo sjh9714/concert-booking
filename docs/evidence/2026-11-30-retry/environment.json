@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-30T07:32:33+00:00",
+  "revision": "76b45c01931b921e9d40d2b273ada3d0321f6c7d",
+  "uncommittedTrackedChanges": "",
+  "scenario": "k6/scenario-retry.js",
+  "k6Env": "",
+  "repetitions": 3,
+  "warmup": "같은 시나리오 1회(run-0), 요약에서 제외",
+  "machine": {
+    "cpu": "Apple M4",
+    "cores": 10,
+    "memoryBytes": 17179869184,
+    "os": "Darwin 25.6.0 arm64"
+  },
+  "dockerVm": "29.4.3; CPUs=10; Memory=8321712128",
+  "containers": {
+    "app": {
+      "cpus": 2.0,
+      "memoryBytes": 2147483648,
+      "image": "concert-bench-app",
+      "imageId": "sha256:852b67eff8c900b411936c37c5618d5d9970d69701efb87fa52fea02bf9322ad"
+    },
+    "postgres": {
+      "cpus": 2.0,
+      "memoryBytes": 2147483648,
+      "image": "postgres:16",
+      "imageId": "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+    },
+    "redis": {
+      "cpus": 1.0,
+      "memoryBytes": 536870912,
+      "image": "redis:7",
+      "imageId": "sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738"
+    },
+    "kafka": {
+      "cpus": 2.0,
+      "memoryBytes": 2147483648,
+      "image": "confluentinc/cp-kafka:7.6.0",
+      "imageId": "sha256:24cdd3a7fa89d2bed150560ebea81ff1943badfa61e51d66bb541a6b0d7fb047"
+    }
+  },
+  "java": "openjdk 21.0.13.1 2026-11-17 LTS",
+  "postgres": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "postgresSettings": {
+    "fsync": "on",
+    "max_connections": "100",
+    "shared_buffers": "16384",
+    "synchronous_commit": "on"
+  },
+  "redis": "Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=41e69bfad3e13021",
+  "redisPolicy": "noeviction",
+  "k6": "k6 v1.5.0 (commit/devel, go1.25.5, darwin/arm64)",
+  "appSettings": {
+    "hikariMaximumPoolSize": "10 (Spring Boot 기본값)",
+    "tomcatMaxThreads": "200 (Spring Boot 기본값)",
+    "profile": "load-test"
+  },
+  "storage": "PostgreSQL 데이터는 컨테이너 쓰기 계층(/pgdata), Kafka 로그와 Redis /data 는 tmpfs. 이름 붙은 볼륨 없음",
+  "loadGenerator": "k6 를 같은 맥의 호스트에서 실행 (컨테이너 제한 밖)"
+}

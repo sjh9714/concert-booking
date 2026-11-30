@@ -65,6 +65,8 @@ for variant in "${VARIANTS[@]}"; do
             "$SCENARIO" > "$prefix.k6.log" 2>&1
         echo "$?" > "$prefix.exit"
         set -e
+        # k6 요약에는 setup 이 돌려준 사용자 토큰이 그대로 들어간다. 수치만 남기고 지운다.
+        python3 -I -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["setup_data"]="측정용 사용자 토큰이 들어 있어 지웠다 (scripts/bench/run-story.sh)"; json.dump(d, open(p,"w"), ensure_ascii=False, indent=4)' "$prefix.summary.json"
         curl -fsS "$BASE_URL/api/admin/load-test/summary?scheduleId=${SCHEDULE_ID:-1}" > "$prefix.final.json"
         gzip -f "$prefix.points.json"
     done

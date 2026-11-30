@@ -1,0 +1,43 @@
+{
+  "oldCancelReplay": {
+    "seats": 50,
+    "replayedOldCancelEvents": 50,
+    "firstCancelReleaseSeconds": 3.1,
+    "heldBySecondBuyerBeforeReplay": 50,
+    "heldBySecondBuyerAfterReplay": 50,
+    "seatsWronglyReleasedByReplay": 0,
+    "thirdBuyerReservationsAccepted": 0,
+    "seatsWithTwoLiveReservations": 0
+  },
+  "kafkaOutage": {
+    "cancellations": 50,
+    "kafkaPausedSeconds": 20.2,
+    "cancelRequestsAccepted": 50,
+    "seatsReleasedWhilePaused": 0,
+    "seatsReleasedAfterResume": 50,
+    "secondsFromResumeToAllReleased": 2.6,
+    "outboxEventsByStatus": {
+      "PUBLISHED": {
+        "count": 50,
+        "maxRetryCount": 0
+      }
+    }
+  },
+  "final": {
+    "scheduleId": 1,
+    "totalSeats": 436,
+    "availableSeatCount": 386,
+    "heldSeatCount": 50,
+    "reservedSeatCount": 0,
+    "scheduleAvailableSeats": 386,
+    "redisStock": 542,
+    "reservationCount": 150,
+    "pendingReservationCount": 50,
+    "confirmedReservationCount": 0,
+    "cancelledReservationCount": 100,
+    "expiredReservationCount": 0,
+    "paymentCount": 0,
+    "duplicateSeatReservationCount": 50,
+    "duplicatePaymentCount": 0
+  }
+}

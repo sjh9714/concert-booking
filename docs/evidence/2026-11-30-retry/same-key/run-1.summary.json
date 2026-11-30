@@ -1,0 +1,219 @@
+{
+    "root_group": {
+        "groups": {
+            "setup": {
+                "name": "setup",
+                "path": "::setup",
+                "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+                "groups": {},
+                "checks": {
+                    "load-test reset success": {
+                        "fails": 0,
+                        "name": "load-test reset success",
+                        "path": "::setup::load-test reset success",
+                        "id": "5b598989fb79cef6e6e3213ac19b480c",
+                        "passes": 1
+                    },
+                    "load-test reset leaves every seat available": {
+                        "name": "load-test reset leaves every seat available",
+                        "path": "::setup::load-test reset leaves every seat available",
+                        "id": "cf648d12b2665f5d01ff078c7a88480f",
+                        "passes": 1,
+                        "fails": 0
+                    },
+                    "load-test reset redis stock matches available seats": {
+                        "name": "load-test reset redis stock matches available seats",
+                        "path": "::setup::load-test reset redis stock matches available seats",
+                        "id": "bb03693cd29a14d06a2df1ea9e9ae447",
+                        "passes": 1,
+                        "fails": 0
+                    },
+                    "login success": {
+                        "name": "login success",
+                        "path": "::setup::login success",
+                        "id": "7cfb8f8c2c02094174a14df718814c1e",
+                        "passes": 50,
+                        "fails": 0
+                    }
+                }
+            },
+            "teardown": {
+                "groups": {},
+                "checks": {
+                    "load-test summary success": {
+                        "name": "load-test summary success",
+                        "path": "::teardown::load-test summary success",
+                        "id": "cbfabb441746cad749d1fb3d8c5944e2",
+                        "passes": 1,
+                        "fails": 0
+                    },
+                    "one reservation per user": {
+                        "name": "one reservation per user",
+                        "path": "::teardown::one reservation per user",
+                        "id": "25815dbb9ae4943b29906b6a4fe3bfa0",
+                        "passes": 1,
+                        "fails": 0
+                    },
+                    "one payment per user": {
+                        "passes": 1,
+                        "fails": 0,
+                        "name": "one payment per user",
+                        "path": "::teardown::one payment per user",
+                        "id": "908af0c5b61edd2f8ac6a788b03b682f"
+                    },
+                    "no seat has two reservations": {
+                        "path": "::teardown::no seat has two reservations",
+                        "id": "fc52233d250ef7a46ed94232e6cef116",
+                        "passes": 1,
+                        "fails": 0,
+                        "name": "no seat has two reservations"
+                    },
+                    "no reservation has two payments": {
+                        "name": "no reservation has two payments",
+                        "path": "::teardown::no reservation has two payments",
+                        "id": "4fdfc83aea67c26758301b91c7fdb38b",
+                        "passes": 1,
+                        "fails": 0
+                    }
+                },
+                "name": "teardown",
+                "path": "::teardown",
+                "id": "a8a9942382e8ffe2e56ef29e664b8229"
+            }
+        },
+        "checks": {},
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "metrics": {
+        "checks": {
+            "passes": 58,
+            "fails": 0,
+            "value": 1
+        },
+        "first_ok": {
+            "count": 100,
+            "rate": 12.604146486902968
+        },
+        "http_req_sending": {
+            "avg": 0.03239660056657223,
+            "min": 0.006,
+            "med": 0.017,
+            "max": 1.182,
+            "p(90)": 0.036600000000000014,
+            "p(95)": 0.06419999999999995
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 162.52194900849864,
+            "min": 2.151,
+            "med": 121.549,
+            "max": 962.36,
+            "p(90)": 316.5808,
+            "p(95)": 484.4609999999999
+        },
+        "data_sent": {
+            "count": 143579,
+            "rate": 18096.907484430412
+        },
+        "data_received": {
+            "count": 206926,
+            "rate": 26081.256159488836
+        },
+        "http_req_waiting": {
+            "p(95)": 484.3113999999999,
+            "avg": 161.2108186968838,
+            "min": 2.039,
+            "med": 121.078,
+            "max": 959.846,
+            "p(90)": 315.84639999999996
+        },
+        "http_req_receiving": {
+            "avg": 1.2787337110481583,
+            "min": 0.024,
+            "med": 0.163,
+            "max": 74.424,
+            "p(90)": 0.586,
+            "p(95)": 1.009
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 353,
+            "value": 0
+        },
+        "retry_ok": {
+            "count": 100,
+            "rate": 12.604146486902968
+        },
+        "iteration_duration": {
+            "p(90)": 1155.6580087,
+            "p(95)": 1157.31385625,
+            "avg": 1014.3210616600002,
+            "min": 600.495833,
+            "med": 1066.7910835,
+            "max": 1162.055916
+        },
+        "http_reqs": {
+            "count": 353,
+            "rate": 44.49263709876748
+        },
+        "retry_same_result": {
+            "count": 100,
+            "rate": 12.604146486902968
+        },
+        "vus_max": {
+            "value": 50,
+            "min": 50,
+            "max": 50
+        },
+        "iterations": {
+            "count": 50,
+            "rate": 6.302073243451484
+        },
+        "http_req_duration": {
+            "avg": 162.52194900849864,
+            "min": 2.151,
+            "med": 121.549,
+            "max": 962.36,
+            "p(90)": 316.5808,
+            "p(95)": 484.4609999999999
+        },
+        "http_req_connecting": {
+            "min": 0,
+            "med": 0,
+            "max": 4.789,
+            "p(90)": 0.089,
+            "p(95)": 0.2583999999999995,
+            "avg": 0.11948725212464589
+        },
+        "request_fail": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count==0": false
+            }
+        },
+        "http_req_blocked": {
+            "avg": 0.14055524079320114,
+            "min": 0.001,
+            "med": 0.004,
+            "max": 4.83,
+            "p(90)": 0.10940000000000003,
+            "p(95)": 0.3319999999999997
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "vus": {
+            "value": 50,
+            "min": 0,
+            "max": 50
+        }
+    },
+    "setup_data": "측정용 사용자 토큰이 들어 있어 지웠다 (scripts/bench/run-story.sh)"
+}

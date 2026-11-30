@@ -1,0 +1,317 @@
+{
+  "evidence": "2026-11-30-hot-seat",
+  "variants": {
+    "distributed": {
+      "runs": [
+        {
+          "run": 1,
+          "k6Exit": 0,
+          "reservation_success": 1,
+          "reservation_fail": 99,
+          "reservation_unexpected": 0,
+          "reserve_duration": {
+            "med": 586,
+            "p(90)": 758.1,
+            "p(95)": 764.25,
+            "max": 790
+          },
+          "http_req_duration": {
+            "med": 67.46,
+            "p(90)": 636.12,
+            "p(95)": 695.85,
+            "max": 786.89
+          },
+          "final": {
+            "totalSeats": 436,
+            "availableSeatCount": 435,
+            "heldSeatCount": 1,
+            "scheduleAvailableSeats": 435,
+            "redisStock": 435,
+            "reservationCount": 1,
+            "paymentCount": 0,
+            "duplicateSeatReservationCount": 0,
+            "duplicatePaymentCount": 0
+          }
+        },
+        {
+          "run": 2,
+          "k6Exit": 0,
+          "reservation_success": 1,
+          "reservation_fail": 99,
+          "reservation_unexpected": 0,
+          "reserve_duration": {
+            "med": 722.5,
+            "p(90)": 872.7,
+            "p(95)": 889.15,
+            "max": 898
+          },
+          "http_req_duration": {
+            "med": 17.51,
+            "p(90)": 772.87,
+            "p(95)": 822.16,
+            "max": 897.5
+          },
+          "final": {
+            "totalSeats": 436,
+            "availableSeatCount": 435,
+            "heldSeatCount": 1,
+            "scheduleAvailableSeats": 435,
+            "redisStock": 435,
+            "reservationCount": 1,
+            "paymentCount": 0,
+            "duplicateSeatReservationCount": 0,
+            "duplicatePaymentCount": 0
+          }
+        },
+        {
+          "run": 3,
+          "k6Exit": 0,
+          "reservation_success": 1,
+          "reservation_fail": 99,
+          "reservation_unexpected": 0,
+          "reserve_duration": {
+            "med": 554.5,
+            "p(90)": 713.5,
+            "p(95)": 732.1,
+            "max": 742
+          },
+          "http_req_duration": {
+            "med": 12.0,
+            "p(90)": 580.17,
+            "p(95)": 661.2,
+            "max": 740.88
+          },
+          "final": {
+            "totalSeats": 436,
+            "availableSeatCount": 435,
+            "heldSeatCount": 1,
+            "scheduleAvailableSeats": 435,
+            "redisStock": 435,
+            "reservationCount": 1,
+            "paymentCount": 0,
+            "duplicateSeatReservationCount": 0,
+            "duplicatePaymentCount": 0
+          }
+        }
+      ],
+      "reserve_duration_p95_median_ms": 764.25,
+      "reserve_duration_p95_range_ms": [
+        732.1,
+        889.15
+      ],
+      "http_req_duration_p95_median_ms": 695.85,
+      "http_req_duration_p95_range_ms": [
+        661.2,
+        822.16
+      ]
+    },
+    "optimistic": {
+      "runs": [
+        {
+          "run": 1,
+          "k6Exit": 0,
+          "reservation_success": 1,
+          "reservation_fail": 99,
+          "reservation_unexpected": 0,
+          "reserve_duration": {
+            "med": 482,
+            "p(90)": 609.4,
+            "p(95)": 672.05,
+            "max": 676
+          },
+          "http_req_duration": {
+            "med": 33.51,
+            "p(90)": 549.04,
+            "p(95)": 588.75,
+            "max": 675.16
+          },
+          "final": {
+            "totalSeats": 436,
+            "availableSeatCount": 435,
+            "heldSeatCount": 1,
+            "scheduleAvailableSeats": 435,
+            "redisStock": 436,
+            "reservationCount": 1,
+            "paymentCount": 0,
+            "duplicateSeatReservationCount": 0,
+            "duplicatePaymentCount": 0
+          }
+        },
+        {
+          "run": 2,
+          "k6Exit": 0,
+          "reservation_success": 1,
+          "reservation_fail": 99,
+          "reservation_unexpected": 0,
+          "reserve_duration": {
+            "med": 472,
+            "p(90)": 574.1,
+            "p(95)": 577.05,
+            "max": 583
+          },
+          "http_req_duration": {
+            "med": 25.2,
+            "p(90)": 478.6,
+            "p(95)": 493.06,
+            "max": 578.15
+          },
+          "final": {
+            "totalSeats": 436,
+            "availableSeatCount": 435,
+            "heldSeatCount": 1,
+            "scheduleAvailableSeats": 435,
+            "redisStock": 436,
+            "reservationCount": 1,
+            "paymentCount": 0,
+            "duplicateSeatReservationCount": 0,
+            "duplicatePaymentCount": 0
+          }
+        },
+        {
+          "run": 3,
+          "k6Exit": 0,
+          "reservation_success": 1,
+          "reservation_fail": 99,
+          "reservation_unexpected": 0,
+          "reserve_duration": {
+            "med": 424,
+            "p(90)": 516,
+            "p(95)": 517,
+            "max": 524
+          },
+          "http_req_duration": {
+            "med": 11.58,
+            "p(90)": 482.99,
+            "p(95)": 508.1,
+            "max": 522.11
+          },
+          "final": {
+            "totalSeats": 436,
+            "availableSeatCount": 435,
+            "heldSeatCount": 1,
+            "scheduleAvailableSeats": 435,
+            "redisStock": 436,
+            "reservationCount": 1,
+            "paymentCount": 0,
+            "duplicateSeatReservationCount": 0,
+            "duplicatePaymentCount": 0
+          }
+        }
+      ],
+      "reserve_duration_p95_median_ms": 577.05,
+      "reserve_duration_p95_range_ms": [
+        517,
+        672.05
+      ],
+      "http_req_duration_p95_median_ms": 508.1,
+      "http_req_duration_p95_range_ms": [
+        493.06,
+        588.75
+      ]
+    },
+    "pessimistic": {
+      "runs": [
+        {
+          "run": 1,
+          "k6Exit": 0,
+          "reservation_success": 1,
+          "reservation_fail": 99,
+          "reservation_unexpected": 0,
+          "reserve_duration": {
+            "med": 522,
+            "p(90)": 626.1,
+            "p(95)": 632,
+            "max": 641
+          },
+          "http_req_duration": {
+            "med": 66.86,
+            "p(90)": 530.32,
+            "p(95)": 619.02,
+            "max": 639.84
+          },
+          "final": {
+            "totalSeats": 436,
+            "availableSeatCount": 435,
+            "heldSeatCount": 1,
+            "scheduleAvailableSeats": 435,
+            "redisStock": 436,
+            "reservationCount": 1,
+            "paymentCount": 0,
+            "duplicateSeatReservationCount": 0,
+            "duplicatePaymentCount": 0
+          }
+        },
+        {
+          "run": 2,
+          "k6Exit": 0,
+          "reservation_success": 1,
+          "reservation_fail": 99,
+          "reservation_unexpected": 0,
+          "reserve_duration": {
+            "med": 431.5,
+            "p(90)": 512.4,
+            "p(95)": 519.1,
+            "max": 554
+          },
+          "http_req_duration": {
+            "med": 68.89,
+            "p(90)": 436.02,
+            "p(95)": 447.82,
+            "max": 550.65
+          },
+          "final": {
+            "totalSeats": 436,
+            "availableSeatCount": 435,
+            "heldSeatCount": 1,
+            "scheduleAvailableSeats": 435,
+            "redisStock": 436,
+            "reservationCount": 1,
+            "paymentCount": 0,
+            "duplicateSeatReservationCount": 0,
+            "duplicatePaymentCount": 0
+          }
+        },
+        {
+          "run": 3,
+          "k6Exit": 0,
+          "reservation_success": 1,
+          "reservation_fail": 99,
+          "reservation_unexpected": 0,
+          "reserve_duration": {
+            "med": 488.5,
+            "p(90)": 577.1,
+            "p(95)": 582.05,
+            "max": 590
+          },
+          "http_req_duration": {
+            "med": 62.75,
+            "p(90)": 556.56,
+            "p(95)": 567.03,
+            "max": 584.47
+          },
+          "final": {
+            "totalSeats": 436,
+            "availableSeatCount": 435,
+            "heldSeatCount": 1,
+            "scheduleAvailableSeats": 435,
+            "redisStock": 436,
+            "reservationCount": 1,
+            "paymentCount": 0,
+            "duplicateSeatReservationCount": 0,
+            "duplicatePaymentCount": 0
+          }
+        }
+      ],
+      "reserve_duration_p95_median_ms": 582.05,
+      "reserve_duration_p95_range_ms": [
+        519.1,
+        632
+      ],
+      "http_req_duration_p95_median_ms": 567.03,
+      "http_req_duration_p95_range_ms": [
+        447.82,
+        619.02
+      ]
+    }
+  }
+}

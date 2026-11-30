@@ -1,0 +1,175 @@
+{
+  "evidence": "2026-11-30-cancel-replay",
+  "variants": {
+    "after": {
+      "runs": [
+        {
+          "run": 1,
+          "oldCancelReplay": {
+            "seats": 50,
+            "replayedOldCancelEvents": 50,
+            "firstCancelReleaseSeconds": 3.7,
+            "heldBySecondBuyerBeforeReplay": 50,
+            "heldBySecondBuyerAfterReplay": 50,
+            "seatsWronglyReleasedByReplay": 0,
+            "thirdBuyerReservationsAccepted": 0,
+            "seatsWithTwoLiveReservations": 0
+          },
+          "kafkaOutage": {
+            "cancellations": 50,
+            "kafkaPausedSeconds": 20.1,
+            "cancelRequestsAccepted": 50,
+            "seatsReleasedWhilePaused": 0,
+            "seatsReleasedAfterResume": 50,
+            "secondsFromResumeToAllReleased": 7.9,
+            "outboxEventsByStatus": {
+              "PUBLISHED": {
+                "count": 50,
+                "maxRetryCount": 0
+              }
+            }
+          }
+        },
+        {
+          "run": 2,
+          "oldCancelReplay": {
+            "seats": 50,
+            "replayedOldCancelEvents": 50,
+            "firstCancelReleaseSeconds": 3.1,
+            "heldBySecondBuyerBeforeReplay": 50,
+            "heldBySecondBuyerAfterReplay": 50,
+            "seatsWronglyReleasedByReplay": 0,
+            "thirdBuyerReservationsAccepted": 0,
+            "seatsWithTwoLiveReservations": 0
+          },
+          "kafkaOutage": {
+            "cancellations": 50,
+            "kafkaPausedSeconds": 20.2,
+            "cancelRequestsAccepted": 50,
+            "seatsReleasedWhilePaused": 0,
+            "seatsReleasedAfterResume": 50,
+            "secondsFromResumeToAllReleased": 2.6,
+            "outboxEventsByStatus": {
+              "PUBLISHED": {
+                "count": 50,
+                "maxRetryCount": 0
+              }
+            }
+          }
+        },
+        {
+          "run": 3,
+          "oldCancelReplay": {
+            "seats": 50,
+            "replayedOldCancelEvents": 50,
+            "firstCancelReleaseSeconds": 4.7,
+            "heldBySecondBuyerBeforeReplay": 50,
+            "heldBySecondBuyerAfterReplay": 50,
+            "seatsWronglyReleasedByReplay": 0,
+            "thirdBuyerReservationsAccepted": 0,
+            "seatsWithTwoLiveReservations": 0
+          },
+          "kafkaOutage": {
+            "cancellations": 50,
+            "kafkaPausedSeconds": 20.2,
+            "cancelRequestsAccepted": 50,
+            "seatsReleasedWhilePaused": 0,
+            "seatsReleasedAfterResume": 50,
+            "secondsFromResumeToAllReleased": 7.8,
+            "outboxEventsByStatus": {
+              "PUBLISHED": {
+                "count": 50,
+                "maxRetryCount": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "before-89e28b1": {
+      "runs": [
+        {
+          "run": 1,
+          "oldCancelReplay": {
+            "seats": 50,
+            "replayedOldCancelEvents": 50,
+            "firstCancelReleaseSeconds": 5.2,
+            "heldBySecondBuyerBeforeReplay": 50,
+            "heldBySecondBuyerAfterReplay": 0,
+            "seatsWronglyReleasedByReplay": 50,
+            "thirdBuyerReservationsAccepted": 50,
+            "seatsWithTwoLiveReservations": 50
+          },
+          "kafkaOutage": {
+            "cancellations": 50,
+            "kafkaPausedSeconds": 20.2,
+            "cancelRequestsAccepted": 50,
+            "seatsReleasedWhilePaused": 0,
+            "seatsReleasedAfterResume": 50,
+            "secondsFromResumeToAllReleased": 7.8,
+            "outboxEventsByStatus": {
+              "PUBLISHED": {
+                "count": 50,
+                "maxRetryCount": 0
+              }
+            }
+          }
+        },
+        {
+          "run": 2,
+          "oldCancelReplay": {
+            "seats": 50,
+            "replayedOldCancelEvents": 50,
+            "firstCancelReleaseSeconds": 4.7,
+            "heldBySecondBuyerBeforeReplay": 50,
+            "heldBySecondBuyerAfterReplay": 0,
+            "seatsWronglyReleasedByReplay": 50,
+            "thirdBuyerReservationsAccepted": 50,
+            "seatsWithTwoLiveReservations": 50
+          },
+          "kafkaOutage": {
+            "cancellations": 50,
+            "kafkaPausedSeconds": 20.1,
+            "cancelRequestsAccepted": 50,
+            "seatsReleasedWhilePaused": 0,
+            "seatsReleasedAfterResume": 50,
+            "secondsFromResumeToAllReleased": 8.0,
+            "outboxEventsByStatus": {
+              "PUBLISHED": {
+                "count": 50,
+                "maxRetryCount": 0
+              }
+            }
+          }
+        },
+        {
+          "run": 3,
+          "oldCancelReplay": {
+            "seats": 50,
+            "replayedOldCancelEvents": 50,
+            "firstCancelReleaseSeconds": 4.1,
+            "heldBySecondBuyerBeforeReplay": 50,
+            "heldBySecondBuyerAfterReplay": 0,
+            "seatsWronglyReleasedByReplay": 50,
+            "thirdBuyerReservationsAccepted": 50,
+            "seatsWithTwoLiveReservations": 50
+          },
+          "kafkaOutage": {
+            "cancellations": 50,
+            "kafkaPausedSeconds": 20.2,
+            "cancelRequestsAccepted": 50,
+            "seatsReleasedWhilePaused": 0,
+            "seatsReleasedAfterResume": 50,
+            "secondsFromResumeToAllReleased": 6.8,
+            "outboxEventsByStatus": {
+              "PUBLISHED": {
+                "count": 50,
+                "maxRetryCount": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
