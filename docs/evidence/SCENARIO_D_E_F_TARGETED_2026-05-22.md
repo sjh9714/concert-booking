@@ -1,3 +1,6 @@
+> **예전 기록입니다 (2026년 2월 ~ 5월).** 컨테이너 CPU · 메모리 제한 없이 잰 값이고 일부는 원본이 남아 있지 않습니다.
+> 지금 기준의 측정은 [README](../../README.md)와 `docs/evidence/2026-11-30-*/`에 있습니다. 이 문서의 수치는 인용하지 않습니다.
+
 # Concert Scenario Targeted Local Run Evidence
 
 ## Scope
