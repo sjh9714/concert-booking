@@ -36,7 +36,7 @@ if [ -e "$OUT/environment.json" ]; then
 fi
 mkdir -p "$OUT"
 
-cleanup() { "${COMPOSE[@]}" down -v --remove-orphans >/dev/null 2>&1 || true; }
+cleanup() { "${COMPOSE[@]}" down --remove-orphans >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
 for variant in "${VARIANTS[@]}"; do

@@ -8,17 +8,26 @@
 # - Redis 는 측정 중 대기열 키가 지워지지 않도록 noeviction 으로 둔다.
 # - 호스트 포트는 앱 하나(18080)만 연다. 다른 로컬 서비스와 겹치지 않게 하기 위해서다.
 # - kafka-ui 와 web 은 띄우지 않는다.
+# - 볼륨을 만들지 않는다. `docker compose down` 만으로 흔적 없이 내려간다.
 services:
   postgres:
     container_name: concert-bench-postgres
     ports: !reset []
+    # 데이터는 컨테이너 안(/pgdata)에 둔다. 컨테이너를 내리면 함께 사라지므로 볼륨을 지울 일이 없다.
+    environment:
+      PGDATA: /pgdata
+    volumes: !reset []
+    tmpfs:
+      - /var/lib/postgresql/data
     cpus: 2.0
     mem_limit: 2g
 
   redis:
     container_name: concert-bench-redis
     ports: !reset []
-    command: redis-server --maxmemory 256mb --maxmemory-policy noeviction
+    command: redis-server --maxmemory 256mb --maxmemory-policy noeviction --save ""
+    tmpfs:
+      - /data
     cpus: 1.0
     mem_limit: 512m
 
@@ -27,6 +36,10 @@ services:
     ports: !reset []
     environment:
       KAFKA_HEAP_OPTS: -Xms512m -Xmx1g
+    # 이미지가 선언한 볼륨 자리에 tmpfs 를 올려 이름 없는 볼륨이 남지 않게 한다. Kafka 로그는 메모리에 쌓인다.
+    tmpfs:
+      - /var/lib/kafka/data:mode=1777
+      - /etc/kafka/secrets:mode=1777
     cpus: 2.0
     mem_limit: 2g
 

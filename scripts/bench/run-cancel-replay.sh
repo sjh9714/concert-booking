@@ -35,7 +35,7 @@ git archive "$BEFORE_COMMIT" | tar -x -C "$BEFORE_SRC"
 
 cleanup() {
     docker unpause concert-bench-kafka >/dev/null 2>&1 || true
-    "${COMPOSE[@]}" down -v --remove-orphans >/dev/null 2>&1 || true
+    "${COMPOSE[@]}" down --remove-orphans >/dev/null 2>&1 || true
 }
 trap 'cleanup; rm -rf "$BEFORE_SRC"' EXIT
 

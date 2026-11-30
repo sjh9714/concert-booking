@@ -54,6 +54,7 @@ env = {
     "appSettings": {"hikariMaximumPoolSize": "10 (Spring Boot 기본값)",
                     "tomcatMaxThreads": "200 (Spring Boot 기본값)",
                     "profile": "load-test"},
+    "storage": "PostgreSQL 데이터는 컨테이너 쓰기 계층(/pgdata), Kafka 로그와 Redis /data 는 tmpfs. 이름 붙은 볼륨 없음",
     "loadGenerator": "k6 를 같은 맥의 호스트에서 실행 (컨테이너 제한 밖)",
 }
 
