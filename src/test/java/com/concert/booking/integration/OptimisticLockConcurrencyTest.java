@@ -70,13 +70,14 @@ class OptimisticLockConcurrencyTest {
         seatRepository.save(seat);
         targetSeatId = seat.getId();
 
-        // 10명의 사용자 생성
+        // 100명의 사용자 생성
         userIds = new ArrayList<>();
         queueTokens = new ArrayList<>();
-        for (int i = 0; i < 10; i++) {
+        String encodedPassword = passwordEncoder.encode("password123");
+        for (int i = 0; i < 100; i++) {
             User user = User.create(
                     "optimistic-" + System.nanoTime() + "-" + i + "@test.com",
-                    passwordEncoder.encode("password123"),
+                    encodedPassword,
                     "낙관적락테스터" + i
             );
             userRepository.save(user);
@@ -88,9 +89,9 @@ class OptimisticLockConcurrencyTest {
     }
 
     @Test
-    @DisplayName("낙관적 락: 10명이 동시에 같은 좌석 1개 예매 → 1명만 성공")
+    @DisplayName("낙관적 락: 100명이 동시에 같은 좌석 1개 예매 → 1명만 성공")
     void optimistic_lock_concurrent_reservation_only_one_succeeds() throws InterruptedException {
-        int threadCount = 10;
+        int threadCount = 100;
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
         CountDownLatch latch = new CountDownLatch(threadCount);
         AtomicInteger successCount = new AtomicInteger(0);
@@ -118,7 +119,7 @@ class OptimisticLockConcurrencyTest {
 
         // 정확히 1명만 성공
         assertThat(successCount.get()).isEqualTo(1);
-        assertThat(failCount.get()).isEqualTo(9);
+        assertThat(failCount.get()).isEqualTo(99);
 
         // 좌석 상태: HELD
         Seat seat = seatRepository.findById(targetSeatId).orElseThrow();

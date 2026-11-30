@@ -49,6 +49,14 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(ErrorResponse.of("BAD_REQUEST", "입력 형식과 필수 값을 확인해주세요."));
     }
 
+    // 낙관적 락 재시도를 다 쓰고도 버전 충돌이 남으면 서버 오류가 아니라 충돌이다. 사용자는 다시 시도하면 된다.
+    @ExceptionHandler(org.springframework.dao.OptimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> handleOptimisticLock(org.springframework.dao.OptimisticLockingFailureException e) {
+        log.warn("Optimistic lock retries exhausted: {}", e.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErrorResponse.of("CONFLICT", "같은 회차에 요청이 몰려 처리하지 못했습니다. 다시 시도해주세요."));
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrity(DataIntegrityViolationException e) {
         log.warn("Data integrity conflict", e);

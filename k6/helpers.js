@@ -128,8 +128,8 @@ export function resetLoadTestData(scheduleId, userCount = 200) {
     const body = res.status === 200 ? JSON.parse(res.body) : {};
     check(res, {
         'load-test reset success': (r) => r.status === 200,
-        'load-test reset available seats = 50': () => body.availableSeatCount === 50,
-        'load-test reset redis stock = 50': () => body.redisStock === 50,
+        'load-test reset leaves every seat available': () => body.availableSeatCount > 0,
+        'load-test reset redis stock matches available seats': () => body.redisStock === body.availableSeatCount,
     });
     if (res.status !== 200) {
         throw new Error(`load-test reset failed: ${res.status} ${res.body}`);

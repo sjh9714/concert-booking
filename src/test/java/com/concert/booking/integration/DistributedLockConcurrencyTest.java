@@ -76,13 +76,14 @@ class DistributedLockConcurrencyTest {
         String stockKey = RedisKeyUtil.stockKey(scheduleId);
         redisTemplate.opsForValue().set(stockKey, "1");
 
-        // 10명의 사용자 생성 + 대기열 토큰 발급
+        // 100명의 사용자 생성 + 대기열 토큰 발급
         userIds = new ArrayList<>();
         queueTokens = new ArrayList<>();
-        for (int i = 0; i < 10; i++) {
+        String encodedPassword = passwordEncoder.encode("password123");
+        for (int i = 0; i < 100; i++) {
             User user = User.create(
                     "dist-lock-" + System.nanoTime() + "-" + i + "@test.com",
-                    passwordEncoder.encode("password123"),
+                    encodedPassword,
                     "분산락테스터" + i
             );
             userRepository.save(user);
@@ -95,9 +96,9 @@ class DistributedLockConcurrencyTest {
     }
 
     @Test
-    @DisplayName("분산 락: 10명이 동시에 같은 좌석 1개 예매 → 1명만 성공")
+    @DisplayName("분산 락: 100명이 동시에 같은 좌석 1개 예매 → 1명만 성공")
     void distributed_lock_concurrent_reservation_only_one_succeeds() throws InterruptedException {
-        int threadCount = 10;
+        int threadCount = 100;
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
         CountDownLatch latch = new CountDownLatch(threadCount);
         AtomicInteger successCount = new AtomicInteger(0);
@@ -125,7 +126,7 @@ class DistributedLockConcurrencyTest {
 
         // 정확히 1명만 성공
         assertThat(successCount.get()).isEqualTo(1);
-        assertThat(failCount.get()).isEqualTo(9);
+        assertThat(failCount.get()).isEqualTo(99);
 
         // 좌석 상태: HELD
         Seat seat = seatRepository.findById(targetSeatId).orElseThrow();

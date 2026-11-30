@@ -1,0 +1,54 @@
+# 측정용 덮어쓰기. docker-compose.yml 위에 얹어 쓴다.
+#
+#   docker compose -p concert-bench -f docker-compose.yml -f compose.bench.yml up -d --build --wait app
+#
+# 하는 일
+# - 실험 구성(load-test 프로필)으로 띄운다. 락 방식은 RESERVATION_STRATEGY 로 고른다.
+# - 컨테이너마다 CPU 와 메모리를 제한한다. 제한 값은 측정 결과와 함께 기록된다.
+# - Redis 는 측정 중 대기열 키가 지워지지 않도록 noeviction 으로 둔다.
+# - 호스트 포트는 앱 하나(18080)만 연다. 다른 로컬 서비스와 겹치지 않게 하기 위해서다.
+# - kafka-ui 와 web 은 띄우지 않는다.
+services:
+  postgres:
+    container_name: concert-bench-postgres
+    ports: !reset []
+    cpus: 2.0
+    mem_limit: 2g
+
+  redis:
+    container_name: concert-bench-redis
+    ports: !reset []
+    command: redis-server --maxmemory 256mb --maxmemory-policy noeviction
+    cpus: 1.0
+    mem_limit: 512m
+
+  kafka:
+    container_name: concert-bench-kafka
+    ports: !reset []
+    environment:
+      KAFKA_HEAP_OPTS: -Xms512m -Xmx1g
+    cpus: 2.0
+    mem_limit: 2g
+
+  kafka-init:
+    container_name: concert-bench-kafka-init
+
+  kafka-ui:
+    profiles: ["extras"]
+
+  web:
+    profiles: ["extras"]
+
+  app:
+    # 수정 전 코드를 같은 조건에서 띄울 때 APP_BUILD_CONTEXT 로 그 소스 폴더를 가리킨다.
+    build:
+      context: ${APP_BUILD_CONTEXT:-.}
+    container_name: concert-bench-app
+    ports: !override
+      - "127.0.0.1:18080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: load-test
+      RESERVATION_STRATEGY: ${RESERVATION_STRATEGY:-pessimistic}
+      JAVA_TOOL_OPTIONS: -Duser.timezone=Asia/Seoul -XX:MaxRAMPercentage=75
+    cpus: 2.0
+    mem_limit: 2g
