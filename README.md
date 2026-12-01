@@ -13,16 +13,13 @@
 
 관객은 공연 목록을 탐색하고, 트래픽이 몰리면 SSE 대기열을 거쳐 5분 유효 입장 토큰을 받은 뒤 좌석을 선점 · 결제합니다. 운영자는 회차 등록, 판매 조기 마감, 좌석별 입장 확인, 재고 정합성 대조 및 Kafka DLT 수동 재처리까지 수행할 수 있습니다.
 
-![Concert Booking의 공연 준비와 공개 화면](docs/assets/screens/operations-desktop.png)
-
-<details>
-<summary>좌석 선택 · 모바일 예매 확인 화면 보기</summary>
-
-![좌석 선택 화면](docs/assets/screens/seat-selection.png)
-
-<img src="docs/assets/screens/admission-mobile.png" alt="관객이 확정 예약과 입장 처리 상태를 확인하는 모바일 화면" width="300" />
-
-</details>
+<table>
+  <tr>
+    <td align="center" width="34%" valign="top"><img src="docs/assets/screens/seat-selection.png" alt="관객 좌석 선택과 선점 화면" width="100%" /><br/><sub><b>1. 좌석 선택 · 선점</b><br/>행 단위 잠금 · 5분 선점</sub></td>
+    <td align="center" width="33%" valign="top"><img src="docs/assets/screens/demo-desktop.png" alt="관객 예매 확정 티켓 화면" width="100%" /><br/><sub><b>2. 예매 확정 · 티켓</b><br/>Idempotency-Key 결제 보호</sub></td>
+    <td align="center" width="33%" valign="top"><img src="docs/assets/screens/operations-desktop.png" alt="운영자 공연 회차 준비와 판매 관리 화면" width="100%" /><br/><sub><b>3. 운영자 회차 관리</b><br/>판매 마감 · 좌석별 입장</sub></td>
+  </tr>
+</table>
 
 | 기능 | 사용자 · 운영자 흐름 | 연결 컨트롤러 · 핵심 서비스 |
 |---|---|---|
@@ -40,14 +37,7 @@ SSE 대기열을 통과한 요청만 예매 API로 진입합니다. 좌석 예�
 
 ## 도메인 상태와 정합성 경계
 
-```text
-Reservation : PENDING(5분 선점) ──▶ CONFIRMED(결제 확정) ──▶ ADMITTED(좌석별 입장)
-                   │                      │
-                   └── 만료/취소 ─────────┴──▶ CANCELLED ──▶ OutboxEvent(PENDING → PUBLISHED)
-                                                                  │
-                                                         Kafka SeatReleaseConsumer
-                                                    (seat.reservation_id == event.reservation_id일 때만 반환)
-```
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/domain-lifecycle-dark.png"><img src="docs/assets/architecture/domain-lifecycle-light.png" alt="Concert Booking 예약 상태 머신과 동시성 경계 테이블" width="960"/></picture>
 
 ## 주요 설계 결정과 트레이드오프 (2026-11-30 3회 반복 측정)
 
