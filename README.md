@@ -6,8 +6,8 @@
 
 | 항목 | 내용 |
 |---|---|
-| 유형 · 기간 | 개인 프로젝트 · 설계 · 구현 · 부하 재현 및 검증 전체 (2026.02 ~ 2026.11) |
-| 핵심 기술 | Java 21 · Spring Boot 3.4 · PostgreSQL 16 · Redis(Redisson) · Apache Kafka · React · TypeScript · k6 |
+| 구분 | 개인 프로젝트 · 설계 · 구현 · 부하 재현 및 검증 전체 (2026.02 ~ 2026.11) |
+| 기술 | Java 21 · Spring Boot 3.4 · PostgreSQL 16 · Redis(Redisson) · Apache Kafka · React · TypeScript · k6 |
 
 ## 서비스 소개와 주요 화면
 
@@ -15,9 +15,9 @@
 
 <table>
   <tr>
-    <td align="center" width="34%" valign="top"><img src="docs/assets/screens/seat-selection.png" alt="관객 좌석 선택과 선점 화면" width="100%" /><br/><sub><b>1. 좌석 선택 · 선점</b><br/>행 단위 잠금 · 5분 선점</sub></td>
-    <td align="center" width="33%" valign="top"><img src="docs/assets/screens/demo-desktop.png" alt="관객 예매 확정 티켓 화면" width="100%" /><br/><sub><b>2. 예매 확정 · 티켓</b><br/>Idempotency-Key 결제 보호</sub></td>
-    <td align="center" width="33%" valign="top"><img src="docs/assets/screens/operations-desktop.png" alt="운영자 공연 회차 준비와 판매 관리 화면" width="100%" /><br/><sub><b>3. 운영자 회차 관리</b><br/>판매 마감 · 좌석별 입장</sub></td>
+    <td align="center" width="38%" valign="bottom"><img src="docs/assets/screens/seat-selection.png" alt="관객 좌석 선택과 선점 화면" width="100%" /><br/><sub><b>1. 좌석 선택 · 선점</b><br/>행 단위 잠금 · 5분 선점</sub></td>
+    <td align="center" width="33%" valign="bottom"><img src="docs/assets/screens/demo-desktop.png" alt="관객 예매 확정 티켓 화면" width="100%" /><br/><sub><b>2. 예매 확정 · 티켓</b><br/>Idempotency-Key 결제 보호</sub></td>
+    <td align="center" width="29%" valign="bottom"><img src="docs/assets/screens/operations-desktop.png" alt="운영자 공연 회차 준비와 판매 관리 화면" width="100%" /><br/><sub><b>3. 운영자 회차 관리</b><br/>판매 마감 · 좌석별 입장</sub></td>
   </tr>
 </table>
 
@@ -43,11 +43,11 @@ SSE 대기열을 통과한 요청만 예매 API로 진입합니다. 좌석 예�
 
 ### 1. 같은 좌석 100명 동시 예매: 락 전략 3종 동일 조건 비교
 
-| 방식 | 성공 | 실패 | 중복 판매 | 예약 요청 p95 (3회 범위) | 트레이드오프 |
+| 방식 | 성공 | 실패 | 중복 | p95 (3회 범위) | 트레이드오프 |
 |---|---:|---:|---:|---:|---|
-| 비관적 락 (`SELECT FOR UPDATE`) | 1건 | 99건 | 0건 | 582ms (519~632) | 구현 단순 · DB 커넥션 점유 |
-| 낙관적 락 (`@Version` + 3회 재시도) | 1건 | 99건 | 0건 | 577ms (517~672) | 경합 시 재시도 실패를 500→409로 보강 필요 |
-| Redis 분산 락 (Redisson) | 1건 | 99건 | 0건 | 764ms (732~889) | Redis 왕복 비용 추가 · 다중 DB 확장 시 유리 |
+| 비관적 락 (`SELECT FOR UPDATE`) | 1건 | 99&nbsp;건 | 0건 | 582ms (519~632) | 구현 단순 · DB 커넥션 점유 |
+| 낙관적 락 (`@Version` + 3회 재시도) | 1건 | 99&nbsp;건 | 0건 | 577ms (517~672) | 경합 시 재시도 실패를 500→409 보강 필요 |
+| Redis 분산 락 (Redisson) | 1건 | 99&nbsp;건 | 0건 | 764ms (732~889) | Redis 왕복 비용 추가 · 다중 DB 확장 유리 |
 
 ### 2. 서로 다른 좌석 50건: 공유 잔여석 카운터 제거 (`p95 1,476ms → 346ms`)
 
