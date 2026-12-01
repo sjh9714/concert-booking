@@ -1,187 +1,119 @@
 # Concert Booking
 
-> 예매가 몰리는 순간에 생기는 문제 네 가지를 직접 재현하고, 같은 조건에서 재서 해결한 공연 예매 서비스
+> 공연 등록부터 **SSE 대기열 · 좌석 선점 · 결제 · 좌석별 입장**까지 구현하고, 인기 공연 오픈 순간의 동시성 장애 4가지를 같은 조건에서 재현 · 측정해 구조로 차단한 예매 서비스
 
-Concert Booking은 공연 등록부터 예매, 결제, 좌석별 입장까지 이어지는 개인 프로젝트입니다. 이 문서는 그중 예매 순간의 동시성과 정합성 문제를 다룹니다. 서비스 화면과 기능은 [아래](#서비스-화면)에 있습니다.
+[포트폴리오 상세](https://sjh9714.vercel.app/projects/concert-booking) · [서비스 · 코드 안내](docs/SERVICE_GUIDE.md) · [아키텍처 설명](docs/ARCHITECTURE.md) · [락 전략 해설](docs/LOCK_STRATEGY_GUIDE.md) · [검증 기록](docs/VERIFICATION.md)
 
-| 문제 | 한 일 | 결과 |
-|---|---|---|
-| [같은 좌석에 100명이 동시에 예매한다](#1-같은-좌석에-100명이-동시에-예매한다) | 락 세 가지를 구현해 같은 조건에서 비교 | 세 방식 모두 예약 1건, 중복 판매 0건 |
-| [좌석은 서로 다른데 예매가 실패한다](#2-좌석은-서로-다른데-예매가-실패한다) | 모든 예약이 함께 고치던 잔여석 카운터를 없앰 | 50건 중 42~44건 성공 → 50건 성공, p95 1,476ms → 346ms |
-| [응답을 못 받고 예매를 다시 누른다](#3-응답을-못-받고-예매를-다시-누른다) | 멱등 키로 처음 결과를 다시 돌려줌 | 재시도 100건이 모두 처음과 같은 결과, 중복 예약 · 결제 0건 |
-| [두 번 도착한 취소 이벤트가 남의 좌석을 푼다](#4-두-번-도착한-취소-이벤트가-남의-좌석을-푼다) | 좌석이 어느 예약의 것인지 기록하고 비교 | 잘못 풀린 좌석 50개 → 0개 |
-
-## 측정 조건
-
-| 항목 | 값 |
+| 항목 | 내용 |
 |---|---|
-| 장비 | Apple M4, 메모리 16GB, Docker Desktop |
-| 컨테이너 제한 | 앱 CPU 2개 · 2GB, PostgreSQL CPU 2개 · 2GB, Kafka CPU 2개 · 2GB, Redis CPU 1개 · 512MB |
-| 반복 | 워밍업 1회 뒤 본측정 3회. 표의 값은 3회의 범위이고 지연 시간은 3회의 중앙값 |
-| 부하 | k6를 같은 장비에서 실행 |
-| 원본 | `docs/evidence/2026-11-30-*/`에 환경 기록, 회차별 k6 요약과 요청별 원본, 요약(`summary.json`) |
+| 유형 · 기간 | 개인 프로젝트 · 설계 · 구현 · 부하 재현 및 검증 전체 (2026.02 ~ 2026.11) |
+| 핵심 기술 | Java 21 · Spring Boot 3.4 · PostgreSQL 16 · Redis(Redisson) · Apache Kafka · React · TypeScript · k6 |
 
-실사용자가 없는 프로젝트라 트래픽은 가정한 값입니다. 가정과 근거는 문제마다 적었습니다. 지연 시간은 예약 요청 한 번의 시간이고, 입장 토큰은 요청 전에 미리 받아 둡니다.
+## 서비스 소개와 주요 화면
 
-## 1. 같은 좌석에 100명이 동시에 예매한다
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/story-hot-seat-dark.svg"><img src="docs/assets/architecture/story-hot-seat-light.svg" alt="같은 좌석에 몰린 예매 요청 100건을 세 가지 락 방식이 처리하는 흐름" width="880"/></picture>
-
-**문제**
-
-- 인기 공연은 예매가 열리는 순간 좋은 좌석 하나에 요청이 몰립니다.
-- 좌석 상태를 읽고 쓰는 사이에 다른 요청이 끼어들면 같은 좌석이 두 번 팔립니다.
-- 가정한 트래픽은 좌석 1개에 100명 동시 요청입니다. 대기열이 한 번에 들여보내는 100명이 모두 같은 좌석을 누른 가장 나쁜 경우입니다.
-
-**해결**
-
-- 락 방식 세 가지를 설정(`reservation.strategy`) 하나로 바꿔 끼울 수 있게 구현하고 같은 시나리오로 쟀습니다.
-- 비관적 락은 좌석 행을 `SELECT … FOR UPDATE`로 잠가 한 줄로 처리합니다.
-- 낙관적 락은 `@Version`으로 늦게 쓴 요청을 실패시키고 최대 3회 다시 시도합니다.
-- 분산 락은 DB에 가기 전에 Redis(Redisson)에서 좌석 잠금을 먼저 잡습니다.
-
-**결과**
-
-| 방식 | 성공 | 실패 | 한 좌석에 예약이 두 건인 경우 | 예약 요청 p95 (3회 범위) |
-|---|---|---|---|---|
-| 비관적 락 | 1건 | 99건 | 0건 | 582ms (519~632) |
-| 낙관적 락 | 1건 | 99건 | 0건 | 577ms (517~672) |
-| 분산 락 | 1건 | 99건 | 0건 | 764ms (732~889) |
-
-세 방식 모두 3회 연속으로 정확히 1명만 성공했습니다. 비관적 락과 낙관적 락은 지연이 비슷했고, 분산 락은 Redis를 한 번 더 거치는 만큼 느렸습니다. 방식을 가르는 더 큰 차이는 다음 문제에서 드러납니다. 근거는 [`docs/evidence/2026-11-30-hot-seat/`](docs/evidence/2026-11-30-hot-seat/summary.json)입니다.
-
-## 2. 좌석은 서로 다른데 예매가 실패한다
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/story-counter-row-dark.svg"><img src="docs/assets/architecture/story-counter-row-light.svg" alt="예약마다 회차의 잔여석 카운터를 함께 고치는 구조와 좌석 행만 잠그는 구조의 비교" width="880"/></picture>
-
-**문제**
-
-- 좌석이 겹치지 않으면 예매는 서로 방해하지 않아야 합니다.
-- 그런데 예약마다 회차의 잔여석 카운터 한 줄을 함께 고치고 있어서, 좌석이 달라도 모든 요청이 그 한 줄에서 만났습니다.
-- 가정한 트래픽은 같은 회차의 서로 다른 좌석 50개에 50명 동시 요청입니다.
-
-**해결**
-
-- 네 가지를 같은 시나리오로 비교했습니다. 낙관적 락은 카운터의 버전 충돌로 실패하고, 회차 행을 잠그는 두 방식은 실패는 없지만 그 한 줄에서 줄을 섭니다.
-- 채택한 방식은 좌석 행만 잠그는 것입니다. 회차 행은 읽기만 하고(공유 잠금) 잔여석은 좌석 상태에서 셉니다.
-- 요청끼리 만나는 지점이 없어지므로 락 방식을 고르는 문제 자체가 사라집니다.
-
-**결과**
-
-| 방식 | 성공 (50건 중) | 실패 | 예약 요청 p95 (3회 범위) |
-|---|---|---|---|
-| 낙관적 락 + 잔여석 카운터 | 42~44건 | 6~8건 | 1,476ms (1245~1675) |
-| 회차 행 잠금 + 잔여석 카운터 | 50건 | 0건 | 427ms (398~522) |
-| 분산 락 + 회차 행 잠금 + 잔여석 카운터 | 50건 | 0건 | 634ms (509~845) |
-| 좌석 행만 잠금 (카운터 갱신 없음) | 50건 | 0건 | 346ms (224~412) |
-
-낙관적 락은 좌석이 하나도 겹치지 않았는데 매번 일부가 실패했고, 좌석 행만 잠그는 방식은 실패 없이 가장 빨랐습니다(회차 행 잠금 427ms → 346ms). 이 측정에서 낙관적 락이 재시도를 다 쓰면 서버 오류(500)로 응답하던 문제도 찾아 충돌 응답(409)으로 고쳤습니다. 근거는 [`docs/evidence/2026-11-30-counter-row/`](docs/evidence/2026-11-30-counter-row/summary.json)입니다.
-
-## 3. 응답을 못 받고 예매를 다시 누른다
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/story-retry-dark.svg"><img src="docs/assets/architecture/story-retry-light.svg" alt="응답을 받지 못한 사용자가 같은 요청을 다시 보낼 때 멱등 키가 하는 일" width="880"/></picture>
-
-**문제**
-
-- 예매와 결제가 서버에서는 끝났는데 응답이 사용자에게 닿지 않을 수 있습니다.
-- 사용자는 실패한 줄 알고 다시 누릅니다. 이때 두 번 처리되어도 안 되고, 이미 된 일을 실패로 보여 줘도 안 됩니다.
-- 가정한 트래픽은 50명이 예매와 결제를 각각 한 번씩 다시 보내는 것입니다. 재시도는 모두 100건입니다.
-
-**해결**
-
-- 요청마다 `Idempotency-Key`를 받고, 처리 결과를 키와 함께 저장합니다.
-- 같은 키가 다시 오면 저장해 둔 처음 결과를 그대로 돌려줍니다. 같은 키에 다른 좌석이 오면 충돌로 거절합니다.
-- 키가 없는 경우와 비교했습니다. 좌석 잠금이 있어서 키가 없어도 중복 예약은 생기지 않지만, 사용자는 성공한 예매를 실패로 보게 됩니다.
-
-**결과**
-
-| 재시도 방식 | 재시도가 성공 응답을 받음 | 재시도가 거절됨 | 최종 예약 · 결제 | 한 예약에 결제가 두 건인 경우 |
-|---|---|---|---|---|
-| 재시도마다 새 키 (멱등 키가 없는 것과 같음) | 0건 | 100건 | 50건 · 50건 | 0건 |
-| 첫 요청과 같은 키 | 100건 | 0건 | 50건 · 50건 | 0건 |
-
-같은 키로 다시 보낸 100건은 모두 처음과 같은 예약 번호와 결제 번호를 받았습니다. 근거는 [`docs/evidence/2026-11-30-retry/`](docs/evidence/2026-11-30-retry/summary.json)입니다.
-
-## 4. 두 번 도착한 취소 이벤트가 남의 좌석을 푼다
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/story-cancel-replay-dark.svg"><img src="docs/assets/architecture/story-cancel-replay-light.svg" alt="옛 취소 이벤트가 한 번 더 처리될 때 좌석 소유권 검사가 하는 일" width="880"/></picture>
-
-**문제**
-
-- 취소한 좌석은 Kafka 이벤트를 받아 반환합니다. Kafka는 같은 이벤트를 두 번 전달할 수 있습니다.
-- A가 취소한 좌석을 B가 다시 잡은 뒤 A의 취소 이벤트가 한 번 더 오면, B의 좌석이 풀리고 세 번째 사용자가 같은 좌석을 또 예매했습니다.
-- 가정한 트래픽은 좌석 50개에서 취소, 재선점, 옛 취소 이벤트 재전달이 차례로 일어나는 것입니다.
-
-**해결**
-
-- 수정 전에는 좌석이 선점 상태인지만 보고 반환했습니다. 이벤트가 가리키는 예약과 지금 좌석을 잡고 있는 예약이 같은지 보지 않았습니다.
-- 좌석에 지금 자신을 잡고 있는 예약 번호를 기록하고, 그 예약의 취소일 때만 반환하게 바꿨습니다.
-- 이벤트 번호를 저장해 중복을 거르는 방법도 있지만, 좌석이 주인을 기억하는 쪽이 순서가 뒤바뀐 이벤트까지 같은 규칙으로 막습니다.
-
-**결과**
-
-| 코드 | 옛 이벤트로 잘못 풀린 좌석 (50개 중) | 세 번째 사용자의 예매 성공 | 살아 있는 예약이 두 건인 좌석 |
-|---|---|---|---|
-| 수정 전 (`89e28b1`) | 50개 | 50건 | 50개 |
-| 수정 후 | 0개 | 0건 | 0개 |
-
-같은 측정에서 Kafka를 20초 동안 멈추고 취소 50건을 보냈습니다. 취소 요청은 모두 접수됐고, 멈춘 동안 반환된 좌석은 0개였습니다. Kafka를 다시 돌리자 2.6~7.9초 안에 50개가 모두 반환됐습니다. 취소와 이벤트를 같은 트랜잭션으로 DB에 남기는 Outbox 덕분에 잃어버린 이벤트가 없습니다. 근거는 [`docs/evidence/2026-11-30-cancel-replay/`](docs/evidence/2026-11-30-cancel-replay/summary.json)입니다.
-
-## 서비스 화면
+관객은 공연 목록을 탐색하고, 트래픽이 몰리면 SSE 대기열을 거쳐 5분 유효 입장 토큰을 받은 뒤 좌석을 선점 · 결제합니다. 운영자는 회차 등록, 판매 조기 마감, 좌석별 입장 확인, 재고 정합성 대조 및 Kafka DLT 수동 재처리까지 수행할 수 있습니다.
 
 ![Concert Booking의 공연 준비와 공개 화면](docs/assets/screens/operations-desktop.png)
 
-| 기능 | 사용자가 할 수 있는 일 |
-|---|---|
-| 공연 준비 | 소개, 회차, 판매 기간, 행과 열, 가격을 입력하고 공개합니다. |
-| 좌석 예매 | 좌석을 5분간 선점하고 테스트 결제로 확정합니다. |
-| 예약 관리 | 본인의 예약을 조회하고 조건을 만족하면 취소합니다. |
-| 공연 운영 | 회차별 예약 현황을 보고 판매를 조기 마감합니다. |
-| 입장 확인 | 운영자가 예약 번호를 조회하고 좌석별로 한 번씩 입장 처리합니다. |
-
 <details>
-<summary>모바일 예매 확인</summary>
+<summary>좌석 선택 · 모바일 예매 확인 화면 보기</summary>
 
-<img src="docs/assets/screens/admission-mobile.png" alt="관객이 확정 예약과 입장 처리 상태를 확인하는 모바일 화면" width="320" />
+![좌석 선택 화면](docs/assets/screens/seat-selection.png)
+
+<img src="docs/assets/screens/admission-mobile.png" alt="관객이 확정 예약과 입장 처리 상태를 확인하는 모바일 화면" width="300" />
 
 </details>
 
-## 실행 방법
+| 기능 | 사용자 · 운영자 흐름 | 연결 컨트롤러 · 핵심 서비스 |
+|---|---|---|
+| **공연 탐색 · 준비** | 공연 소개 · 회차 · 좌석 배치 조회 및 운영자 등록 · 공개 | `ConcertController` · `OperationsController` |
+| **SSE 대기열** | 실시간 대기 순번 전달 및 5분 유효 입장 토큰 발급 | `QueueController` · `QueueService` (Redis) |
+| **좌석 선점 · 결제** | 5분 좌석 선점 · 테스트 결제 확정 · `Idempotency-Key` 재시도 보호 | `ReservationController` · `PaymentController` |
+| **취소 · 이벤트 복구** | 예약 취소 시 Outbox 기록 → Kafka 좌석 반환 · DLT 수동 Replay | `ReservationCancellationService` · `SeatReleaseConsumer` |
+| **입장 · 정합성 운영** | 예약 번호 조회 · 좌석별 1회 입장 처리 · 재고 대조 | `OperationsService` · `StockReconciliationService` |
 
-서비스를 띄울 때는 Python 3와 Docker가 필요합니다. 기본 구성은 PostgreSQL만 쓰고 좌석 행만 잠그는 방식입니다.
+## 시스템 구조
 
-```sh
-python3 scripts/init-service-env.py
-docker compose --env-file .env.service -p concert-service -f compose.service.yml up -d --build --wait
+SSE 대기열을 통과한 요청만 예매 API로 진입합니다. 좌석 예약은 전략 패턴(`reservation.strategy`)으로 락 방식을 교체할 수 있게 설계했고, 취소 이벤트는 Transactional Outbox와 좌석 소유권 검사로 유실과 오해제를 막습니다.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/architecture-dark.svg"><img src="docs/assets/architecture/architecture-light.svg" alt="Concert Booking 전체 시스템 아키텍처" width="920"/></picture>
+
+## 도메인 상태와 정합성 경계
+
+```text
+Reservation : PENDING(5분 선점) ──▶ CONFIRMED(결제 확정) ──▶ ADMITTED(좌석별 입장)
+                   │                      │
+                   └── 만료/취소 ─────────┴──▶ CANCELLED ──▶ OutboxEvent(PENDING → PUBLISHED)
+                                                                  │
+                                                         Kafka SeatReleaseConsumer
+                                                    (seat.reservation_id == event.reservation_id일 때만 반환)
 ```
 
-`http://localhost:4176`에서 관객 계정을 만들 수 있습니다. 운영자 계정은 생성된 `.env.service`에 있습니다.
+## 주요 설계 결정과 트레이드오프 (2026-11-30 3회 반복 측정)
 
-위의 측정을 다시 돌릴 때는 k6가 더 필요합니다. 락 세 가지, 대기열, Kafka, Redis를 쓰는 실험 구성으로 뜹니다.
+### 1. 같은 좌석 100명 동시 예매: 락 전략 3종 동일 조건 비교
+
+| 방식 | 성공 | 실패 | 중복 판매 | 예약 요청 p95 (3회 범위) | 트레이드오프 |
+|---|---:|---:|---:|---:|---|
+| 비관적 락 (`SELECT FOR UPDATE`) | 1건 | 99건 | 0건 | 582ms (519~632) | 구현 단순 · DB 커넥션 점유 |
+| 낙관적 락 (`@Version` + 3회 재시도) | 1건 | 99건 | 0건 | 577ms (517~672) | 경합 시 재시도 실패를 500→409로 보강 필요 |
+| Redis 분산 락 (Redisson) | 1건 | 99건 | 0건 | 764ms (732~889) | Redis 왕복 비용 추가 · 다중 DB 확장 시 유리 |
+
+### 2. 서로 다른 좌석 50건: 공유 잔여석 카운터 제거 (`p95 1,476ms → 346ms`)
+
+- **왜 바꿨나**: 좌석이 겹치지 않는데도 모든 예약이 회차의 잔여석 카운터 한 줄을 함께 수정해 낙관적 락에서 6~8건이 실패하고 지연이 튀었습니다.
+- **선택**: 회차 행의 잔여석 카운터 갱신을 없애고 **좌석 행만 잠그는 구조**를 기본값으로 채택했습니다. 락 전략을 고르기 전에 **불필요한 공유 경합 지점을 구조에서 제거**하는 쪽이 효과가 훨씬 컸습니다.
+
+| 방식 (서로 다른 좌석 50건 동시) | 성공 | 실패 | p95 (3회 범위) |
+|---|---:|---:|---:|
+| 낙관적 락 + 잔여석 카운터 | 42~44건 | 6~8건 | 1,476ms (1245~1675) |
+| 회차 행 잠금 + 잔여석 카운터 | 50건 | 0건 | 427ms (398~522) |
+| 분산 락 + 회차 행 잠금 + 잔여석 카운터 | 50건 | 0건 | 634ms (509~845) |
+| **좌석 행만 잠금 (카운터 갱신 제거)** | **50건** | **0건** | **346ms (224~412)** |
+
+### 3. 응답 유실 재시도 100건: `Idempotency-Key`로 중복 0건 · 성공 응답 보장
+
+- 좌석 잠금만으로는 중복 예약을 막아도, 응답을 놓친 사용자가 다시 눌렀을 때 "이미 예약됨" 오류를 받게 됩니다. `Idempotency-Key`와 처리 결과를 함께 저장해 재시도 100건 모두 처음과 동일한 예약 · 결제 결과를 반환했습니다(다른 좌석 본문은 409 거절).
+
+### 4. 취소 이벤트 재전달 & 브로커 중단: 좌석 소유권 검사 + Transactional Outbox
+
+- **왜 이벤트 ID 중복표 대신 소유권 검사를 택했나**: 좌석이 현재 자신을 점유한 `reservation_id`를 기억하고 일치할 때만 반환하면, 중복 전달뿐 아니라 순서가 뒤바뀐 옛 취소 이벤트까지 단일 규칙으로 차단합니다.
+- **결과**: 수정 전(`89e28b1`) 오해제 **50개 → 0개**, Kafka 20초 중단 중 취소 50건도 Outbox로 브로커 복구 후 2.6~7.9초 안에 전량 반환했습니다.
+
+<details>
+<summary>측정 환경 및 원본 근거 파일 (2026-11-30)</summary>
+
+- **환경**: Apple M4 · 16GB · Docker Desktop (앱 · PostgreSQL · Kafka 각 CPU 2 · 2GB, Redis CPU 1 · 512MB) · 워밍업 1회 + 본측정 3회
+- **근거**: [`hot-seat/summary.json`](docs/evidence/2026-11-30-hot-seat/summary.json) · [`counter-row/summary.json`](docs/evidence/2026-11-30-counter-row/summary.json) · [`retry/summary.json`](docs/evidence/2026-11-30-retry/summary.json) · [`cancel-replay/summary.json`](docs/evidence/2026-11-30-cancel-replay/summary.json)
+
+</details>
+
+## 코드 읽기 지도 (Start Here)
+
+| 관심 주제 | 핵심 파일 | 확인할 내용 |
+|---|---|---|
+| 좌석 행 잠금 · 락 3종 전략 | [`SeatLockReservationService.java`](src/main/java/com/concert/booking/service/reservation/SeatLockReservationService.java) · [`ReservationStrategyConfig.java`](src/main/java/com/concert/booking/config/ReservationStrategyConfig.java) | 카운터 없는 좌석 행 잠금 및 비관적 · 낙관적 · 분산 락 전략 교체 |
+| 멱등 키 처리 | [`ReservationIdempotencyService.java`](src/main/java/com/concert/booking/service/reservation/ReservationIdempotencyService.java) | 요청 키 저장 · 동일 결과 재생 · 본문 불일치 거절 |
+| Outbox 발행 · 릴레이 | [`OutboxEventService.java`](src/main/java/com/concert/booking/service/outbox/OutboxEventService.java) · [`OutboxRelayService.java`](src/main/java/com/concert/booking/service/outbox/OutboxRelayService.java) | 취소 커밋과 Outbox 기록 단일 트랜잭션 결합 |
+| 좌석 소유권 검사 · DLT | [`SeatReleaseConsumer.java`](src/main/java/com/concert/booking/consumer/SeatReleaseConsumer.java) · [`DltReplayService.java`](src/main/java/com/concert/booking/service/kafka/DltReplayService.java) | 옛 취소 이벤트 오해제 차단 및 실패 이벤트 수동 재처리 |
+| 핵심 통합 테스트 | [`OutboxIntegrationTest.java`](src/test/java/com/concert/booking/integration/OutboxIntegrationTest.java) · [`SeatReleaseIdempotencyIntegrationTest.java`](src/test/java/com/concert/booking/integration/SeatReleaseIdempotencyIntegrationTest.java) | 브로커 장애 · 재전달 · 멱등성 자동 검증 |
+
+## 실행 및 검증
 
 ```sh
-# 문제 1. 같은 좌석 100명, 락 세 가지
-scripts/bench/run-story.sh docs/evidence/<새 폴더> k6/scenario-a.js pessimistic optimistic distributed
+# 1. 기본 서비스 실행 (PostgreSQL + 좌석 행 잠금 · http://localhost:4176)
+python3 scripts/init-service-env.py
+docker compose --env-file .env.service -p concert-service -f compose.service.yml up -d --build --wait
 
-# 문제 4. 수정 전 커밋과 지금 코드를 차례로 띄워 비교
+# 2. 단위 · 통합 테스트
+./gradlew test
+
+# 3. 동시성 시나리오 재현 (k6 필요)
+scripts/bench/run-story.sh docs/evidence/<새 폴더> k6/scenario-a.js pessimistic optimistic distributed
 scripts/bench/run-cancel-replay.sh docs/evidence/<새 폴더>
 ```
 
-나머지 명령과 변형 지정 방법은 [`scripts/bench/run-story.sh`](scripts/bench/run-story.sh)의 머리말에 있습니다. 테스트는 `./gradlew test`로 돌립니다.
+## 한계 및 문서
 
-## 한계
-
-- 한 대의 맥에서 앱과 DB, 부하 생성기를 함께 돌린 측정입니다. 운영 환경의 처리량이나 지연 시간이 아닙니다.
-- 부하는 100명 또는 50명이 한 번에 몰리는 순간을 재현한 것이고, 오래 이어지는 부하는 재지 않았습니다.
-- 지연 시간은 회차마다 요청 50~100건에서 나온 값이라 편차가 큽니다. 표에 3회 범위를 함께 적었습니다.
-- 결제는 테스트 결제이고 실사용자는 없습니다.
-
-## 사용 기술
-
-Java 21, Spring Boot, JPA, PostgreSQL, Redis(Redisson), Kafka, React, TypeScript, Docker Compose, k6
-
-## 문서
-
-[서비스와 코드 안내](docs/SERVICE_GUIDE.md) · [검증 기록](docs/VERIFICATION.md) · [구조 설명](docs/ARCHITECTURE.md) · [락 방식 해설](docs/LOCK_STRATEGY_GUIDE.md) · [예전 측정 기록](docs/PERF_RESULT.md) · [이미지 출처](docs/assets/README.md)
-
-개인 프로젝트이며 AI 지원 구현과 로컬 검증으로 진행했습니다.
+- 단일 장비(Apple M4)에서 앱 · DB · 부하 생성기를 함께 돌린 순간 경합(50~100명) 측정이며, 장기 지속 부하나 운영 SLO 주장이 아닙니다. 결제는 테스트 결제 구조입니다.
+- **상세 문서**: [서비스 · 코드 안내](docs/SERVICE_GUIDE.md) · [구조 설명](docs/ARCHITECTURE.md) · [락 전략 해설](docs/LOCK_STRATEGY_GUIDE.md) · [검증 기록](docs/VERIFICATION.md) · [예전 측정 기록](docs/PERF_RESULT.md) · [이미지 출처](docs/assets/README.md)
