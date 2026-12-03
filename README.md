@@ -33,11 +33,41 @@
 
 SSE 대기열을 통과한 요청만 예매 API로 진입합니다. 좌석 예약은 전략 패턴(`reservation.strategy`)으로 락 방식을 교체할 수 있게 설계했고, 취소 이벤트는 Transactional Outbox와 좌석 소유권 검사로 유실과 오해제를 막습니다.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/architecture-dark.svg"><img src="docs/assets/architecture/architecture-light.svg" alt="Concert Booking 전체 시스템 아키텍처" width="920"/></picture>
+```mermaid
+flowchart LR
+  Client["React 예매 웹앱<br/>SSE 순번 · 5분 입장 토큰"] -->|Token| API["Spring Boot 3.4<br/>좌석 행 잠금 · Idempotency-Key"]
+  API --> PG["PostgreSQL 16<br/>좌석 행 · 멱등 키 · Outbox"]
+  PG --> Relay["Outbox Publisher<br/>트랜잭션 커밋 후 발행"]
+  Relay --> Kafka["Apache Kafka<br/>취소 이벤트 · DLT Replay"]
+  Kafka --> Consumer["SeatReleaseConsumer<br/>좌석 소유권 대조 후 반환"]
+```
 
 ## 도메인 상태와 정합성 경계
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/domain-lifecycle-dark.png"><img src="docs/assets/architecture/domain-lifecycle-light.png" alt="Concert Booking 예약 상태 머신과 동시성 경계 테이블" width="960"/></picture>
+```mermaid
+sequenceDiagram
+  actor User as 예매자
+  participant Queue as Redis SSE 대기열
+  participant API as Booking API
+  participant DB as PostgreSQL (좌석 행 · Outbox)
+  participant Kafka as Kafka 취소 컨슈머
+
+  User->>Queue: 대기열 진입
+  Queue-->>User: 5분 입장 토큰 발급
+  User->>API: 좌석 선점 (Idempotency-Key)
+  API->>DB: 좌석 행 잠금 (SELECT FOR UPDATE / @Version)
+  alt 정상 확보
+    DB-->>API: HOLD (5분) + 멱등 키 저장
+    API-->>User: 201 선점 완료 -> 결제 -> CONFIRMED
+  else 좌석 충돌 / 재시도
+    DB-->>API: 409 Conflict 또는 저장된 최초 응답 반환
+    API-->>User: 최신 좌석표 갱신 · 중복 0건
+  end
+  User->>API: 예약 취소
+  API->>DB: CANCELLED + Outbox 단일 트랜잭션 커밋
+  DB->>Kafka: 취소 이벤트 발행 (장애 시 Outbox 보존)
+  Kafka->>DB: 현재 예약 ID 소유권 일치 시에만 좌석 반환
+```
 
 ## 주요 설계 결정과 트레이드오프 (2026-11-30 3회 반복 측정)
 

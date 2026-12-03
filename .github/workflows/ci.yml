@@ -208,16 +208,11 @@ jobs:
               if reference not in readme or not Path(reference).is_file():
                   raise SystemExit(f"Missing current service evidence: {reference}")
 
-          # README 는 현재 아키텍처 SVG · 도메인 PNG (밝은 판, 어두운 판)와 측정 요약 네 가지를 함께 가리켜야 한다.
+          # README 는 네이티브 Mermaid 아키텍처/시퀀스 다이어그램과 측정 요약 네 가지를 함께 가리켜야 한다.
           import json
-          for theme in ("light", "dark"):
-              arch_svg = f"docs/assets/architecture/architecture-{theme}.svg"
-              if arch_svg not in readme:
-                  raise SystemExit(f"README must show {arch_svg}")
-              ET.parse(arch_svg)
-              domain_png = f"docs/assets/architecture/domain-lifecycle-{theme}.png"
-              if domain_png not in readme or not Path(domain_png).is_file():
-                  raise SystemExit(f"README must show {domain_png}")
+          for marker in ("```mermaid", "flowchart LR", "sequenceDiagram"):
+              if marker not in readme:
+                  raise SystemExit(f"README must include native Mermaid diagram ({marker})")
           for evidence in (
               "2026-11-30-hot-seat",
               "2026-11-30-counter-row",
