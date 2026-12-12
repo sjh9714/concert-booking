@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Clock3, MapPin, TicketCheck } from "lucide-react";
+import { Check, Clock3 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
@@ -98,54 +98,98 @@ export function ReservationPage() {
 
   return (
     <main id="main-content" className="reservation-page">
+      <p className="reservation-crumb">내 예매 / 예매 상세</p>
       <header className={`reservation-status ${data.status.toLowerCase()}`}>
-        <p className="eyebrow">RESERVATION {String(data.id).padStart(6, "0")}</p>
-        <div>
-          {data.status === "CONFIRMED" ? <TicketCheck aria-hidden="true" /> : <Clock3 aria-hidden="true" />}
-          <h1>{STATUS_COPY[data.status]}</h1>
+        <div className="reservation-status-main">
+          <div className="reservation-status-heading">
+            {data.status === "CONFIRMED" ? (
+              <Check className="status-icon confirmed" size={22} aria-hidden="true" />
+            ) : (
+              <Clock3 className="status-icon" size={20} aria-hidden="true" />
+            )}
+            <h1>{STATUS_COPY[data.status]}</h1>
+          </div>
+          {data.status === "CONFIRMED" && (
+            <p className="reservation-status-sub">공연 당일 입장 시 예매번호를 제시해 주세요.</p>
+          )}
         </div>
-        {pending && (
+        {pending ? (
           <p className="hold-countdown">
             <span>남은 결제 시간</span>
             <strong>{countdownLabel(remaining)}</strong>
           </p>
+        ) : (
+          <div className="reservation-code-box">
+            <span>예매번호</span>
+            <strong className="reservation-key" data-testid="reservation-key">{data.reservationKey}</strong>
+          </div>
         )}
       </header>
 
       <section className="reservation-detail" aria-labelledby="reservation-detail-title">
-        {/* 티켓은 포스터로 알아본다. 목록과 같은 그림이 여기에도 있어야 이어진다 */}
         <div className="ticket-face">
           <div className="ticket-thumb">
             <Poster title={data.concertTitle ?? ""} />
           </div>
-          <div>
-            <p className="eyebrow">YOUR TICKETS</p>
+          <div className="ticket-show-meta">
             <h2 id="reservation-detail-title">{data.concertTitle}</h2>
-            <p><MapPin aria-hidden="true" /> {data.venue}</p>
-            {data.scheduleDate && (
-              // 원본 형식(2026-08-28 20:00:00)이 그대로 나오고 있었다.
-              // 티켓에 적히는 날짜는 사람이 읽는 형식이어야 한다.
-              <p>{concertDate(data.scheduleDate, data.startTime)}</p>
-            )}
+            <dl className="ticket-meta-dl">
+              <div><dt>공연장</dt><dd>{data.venue}</dd></div>
+              {data.scheduleDate && (
+                <div><dt>관람일시</dt><dd>{concertDate(data.scheduleDate, data.startTime)}</dd></div>
+              )}
+              {session.user.nickname && (
+                <div><dt>예매자</dt><dd>{session.user.nickname}</dd></div>
+              )}
+            </dl>
           </div>
         </div>
-        <dl>
-          <div><dt>예약번호</dt><dd className="reservation-key" data-testid="reservation-key">{data.reservationKey}</dd></div>
-          <div><dt>좌석</dt><dd>{seats}</dd></div>
-          <div><dt>예약 시각</dt><dd>{dateTime(data.createdAt)}</dd></div>
-          <div><dt>결제 금액</dt><dd>{currency(data.totalAmount)}</dd></div>
-        </dl>
+      </section>
+
+      <section className="reservation-specs" aria-label="예매 정보">
+        <table className="spec-table">
+          <tbody>
+            {pending && (
+              <tr>
+                <th>예매번호</th>
+                <td className="reservation-key mono" data-testid="reservation-key">{data.reservationKey}</td>
+              </tr>
+            )}
+            <tr>
+              <th>선택 좌석</th>
+              <td>
+                {data.status === "CONFIRMED" && data.admissions.length > 0 ? (
+                  <span className="seat-admission-inline">
+                    {data.admissions.map((seat) => (
+                      <span key={seat.seatId} className="seat-admission-item">
+                        {seatLabel(seat)}
+                        <span className={`admit-state ${seat.admittedAt ? "done" : ""}`}>
+                          {seat.admittedAt ? `입장 완료 (${dateTime(seat.admittedAt)})` : "입장 전"}
+                        </span>
+                      </span>
+                    ))}
+                  </span>
+                ) : (
+                  seats
+                )}
+              </td>
+            </tr>
+            <tr>
+              <th>예매 일시</th>
+              <td>{dateTime(data.createdAt)}</td>
+            </tr>
+            <tr>
+              <th>결제 금액</th>
+              <td className="spec-price">{currency(data.totalAmount)}</td>
+            </tr>
+          </tbody>
+        </table>
       </section>
 
       {pending && !expiredLocally && (
         <section className="demo-payment" aria-labelledby="payment-title">
           <div>
-            <p className="eyebrow">결제</p>
             <h2 id="payment-title">결제하고 좌석 확정</h2>
-            {/*
-             * 카드 정보를 받지 않는다는 것과 청구가 없다는 것은 남겨야 한다.
-             * 없애면 진짜 결제로 오인할 수 있다. 이건 제품 설명이 아니라 고지다.
-             */}
             <p>테스트 결제입니다. 카드 정보를 받지 않으며 실제로 청구되지 않습니다.</p>
           </div>
           <button className="primary-button" type="button" disabled={pay.isPending} onClick={() => pay.mutate()}>
@@ -155,19 +199,9 @@ export function ReservationPage() {
         </section>
       )}
 
-      {data.status === "CONFIRMED" && (
-        <section className="confirmation-note">
-          <Check aria-hidden="true" />
-          <div><strong>좌석이 확정되었습니다.</strong><p>테스트 환경이라 이 화면은 실제 입장권이 아닙니다.</p></div>
-        </section>
+      {data.paymentStatus === "REFUNDED" && (
+        <p className="refund-notice" role="status">테스트 결제 취소가 완료되었습니다. 실제 금전 환불은 발생하지 않습니다.</p>
       )}
-
-      {data.status === "CONFIRMED" && <section className="admission-status" aria-label="좌석별 입장 상태">
-        <p>입장할 때 운영자에게 예약번호를 제시하세요.</p>
-        {data.admissions.map((seat) => <p key={seat.seatId}>{seatLabel(seat)} · {seat.admittedAt ? `입장 완료 (${dateTime(seat.admittedAt)})` : "입장 전"}</p>)}
-        <p>{data.canCancel ? "공연 시작 전, 입장한 좌석이 없으면 예약 전체를 취소할 수 있습니다." : data.admissions.some(seat => seat.admittedAt) ? "입장 처리된 좌석이 있어 이 예약은 취소할 수 없습니다." : "공연이 시작되어 이 예약은 취소할 수 없습니다."}</p>
-      </section>}
-      {data.paymentStatus === "REFUNDED" && <p role="status">테스트 결제 취소가 완료되었습니다. 실제 금전 환불은 발생하지 않습니다.</p>}
 
       <footer className="reservation-actions">
         <Link className="secondary-button" to="/reservations">내 예매 보기</Link>
@@ -178,7 +212,13 @@ export function ReservationPage() {
         )}
       </footer>
       {cancel.isError && <p className="form-error" role="alert">{cancel.error.message}</p>}
-      {cancel.isSuccess && <p className="form-note" role="status">{import.meta.env.VITE_QUEUE_ENABLED === "true" ? "취소 요청이 반영되었습니다. 좌석은 곧 목록에 돌아옵니다." : "취소되었습니다. 좌석이 반환되었습니다."}</p>}
+      {cancel.isSuccess && (
+        <p className="form-note" role="status">
+          {import.meta.env.VITE_QUEUE_ENABLED === "true"
+            ? "취소 요청이 반영되었습니다. 좌석은 곧 목록에 돌아옵니다."
+            : "취소되었습니다. 좌석이 반환되었습니다."}
+        </p>
+      )}
     </main>
   );
 }
